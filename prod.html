@@ -392,7 +392,7 @@
       render(Number(row.dataset.team));
     }
   });
-
+ 
   DATA.forEach((_, idx)=>render(idx));
 
   // Hide the site's native injury report module so only this refreshed
@@ -414,7 +414,10 @@
   }
 
   fetch(DATA_URL, {cache:'no-store'})
-    .then(r => r.json())
+    .then(r => {
+      if(!r.ok) throw new Error(`Data fetch failed: HTTP ${r.status}`);
+      return r.json();
+    })
     .then(init)
     .catch(err => {
       console.error('Injury report data failed to load', err);
