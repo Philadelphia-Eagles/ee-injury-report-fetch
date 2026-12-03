@@ -52,8 +52,6 @@
   .team-tab:hover{background:var(--silver-light);}
   .team-tab.active{background:var(--midnight);color:#fff;border-color:var(--midnight);}
   .team-tab.active .tab-count{color:#cfe3e4;}
-  .team-tab .flag-dot{width:7px;height:7px;border-radius:50%;background:var(--bad);display:none;}
-  .team-tab.has-concern .flag-dot{display:inline-block;}
   .team-tab .tab-mascot{display:none;}
 
   .team-section{margin-bottom:34px;}
@@ -345,6 +343,19 @@
   }
 
   function init(RAW_DATA){
+  // raw.githubusercontent.com serves from many cache edges, so for a few
+  // minutes after a push some requests can still return the old flat-array
+  // schema (just a bare array of teams, no week dropdown support) while
+  // others already have the new {current, weeks} shape. Normalize here so a
+  // stale edge response can't blank the page.
+  if(Array.isArray(RAW_DATA)){
+    const teams = RAW_DATA.map(team => ({
+      ...team,
+      practiceDays: team.practiceDays || ['Wed','Thu','Fri'],
+      players: team.players.map(p => ({...p, practice: p.practice || [p.wed, p.thu, p.fri]})),
+    }));
+    RAW_DATA = {current: 'CURRENT', weeks: {CURRENT: {label: 'Current week', teams}}};
+  }
   // The native week dropdown (".d3-o-dropdown") is a real <select> whose
   // options are full page paths like "/team/injury-report/week/REG-12" -
   // picking one is a normal page navigation, so this script re-runs fresh
@@ -486,24 +497,15 @@
   const sectionsEl = document.getElementById('sections');
   sectionsEl.innerHTML = DATA.map(teamSectionHTML).join('');
 
-  function hasConcern(team){
-    return team.players.some(p=>{
-      const s = (p.status||'').toUpperCase();
-      return s==='OUT' || s==='DOUBTFUL' || s==='QUESTIONABLE';
-    });
-  }
-
   function tabHTML(team, idx){
     const logo = team.logo_data || team.logo;
     const logoFallback = team.logo_data && team.logo ? team.logo : '';
-    const concernCls = hasConcern(team) ? ' has-concern' : '';
     return `
-      <div class="team-tab${idx===0 ? ' active' : ''}${concernCls}" data-tab-idx="${idx}" role="tab" tabindex="${idx===0 ? '0' : '-1'}" aria-selected="${idx===0 ? 'true' : 'false'}">
+      <div class="team-tab${idx===0 ? ' active' : ''}" data-tab-idx="${idx}" role="tab" tabindex="${idx===0 ? '0' : '-1'}" aria-selected="${idx===0 ? 'true' : 'false'}">
         <img src="${logo}" alt="${team.club}" data-fallback="${logoFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
         <span class="tab-full-name">${team.club}</span>
         <span class="tab-mascot">${team.club.split(' ').pop()}</span>
         <span class="tab-count">${team.players.length}</span>
-        <span class="flag-dot" aria-hidden="true" title="Has Out/Doubtful/Questionable players"></span>
       </div>`;
   }
 
