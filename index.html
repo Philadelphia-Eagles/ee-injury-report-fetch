@@ -155,12 +155,12 @@
   .view-condensed .card{
     padding:7px 12px;border-radius:10px;align-items:center;gap:10px;
   }
-  .view-condensed .avatar{width:30px;height:30px;}
+  .view-condensed .avatar{width:34px;height:34px;}
   .view-condensed .card-body{display:flex;align-items:center;gap:14px;}
   .view-condensed .card-top{flex:0 0 150px;gap:6px;}
-  .view-condensed .player-name{font-size:12.5px;}
+  .view-condensed .player-name{font-size:13.5px;}
   .view-condensed .pos-badge{font-size:9.5px;padding:1px 5px;}
-  .view-condensed .injury-line{flex:1;min-width:0;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .view-condensed .injury-line{flex:1;min-width:0;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;}
   .view-condensed .practice-row{flex:0 0 auto;margin-top:0;gap:4px;}
   .view-condensed .practice-pill{padding:2px 6px;min-width:34px;}
   .view-condensed .practice-pill .day{display:none;}
@@ -319,8 +319,19 @@
       .filter(id => id.startsWith('REG-'))
       .sort((a,b) => Number(a.split('-')[1]) - Number(b.split('-')[1]));
     if(ids.length < 2) return;
+    // On mobile the fixed top-right placement sits on top of the team tabs,
+    // so it switches to a centered, static banner above them there instead;
+    // desktop keeps the original floating corner badge.
+    const style = document.createElement('style');
+    style.textContent = `
+      .dev-week-picker{position:fixed;top:8px;right:8px;z-index:99999;background:#fff3cd;border:1px solid #d6a33a;border-radius:6px;padding:6px 8px;font:12px/1.4 -apple-system,sans-serif;color:#403000;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+      @media (max-width:640px){
+        .dev-week-picker{position:static;display:flex;justify-content:center;width:100%;margin:0 0 12px;box-sizing:border-box;}
+      }
+    `;
+    document.head.appendChild(style);
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#fff3cd;border:1px solid #d6a33a;border-radius:6px;padding:6px 8px;font:12px/1.4 -apple-system,sans-serif;color:#403000;box-shadow:0 2px 8px rgba(0,0,0,.2);';
+    wrap.className = 'dev-week-picker';
     const label = document.createElement('label');
     label.textContent = 'Test week: ';
     const select = document.createElement('select');
@@ -339,7 +350,9 @@
     });
     label.appendChild(select);
     wrap.appendChild(label);
-    document.body.appendChild(wrap);
+    const page = document.querySelector('.eir-page');
+    if(page) page.insertBefore(wrap, page.firstChild);
+    else document.body.appendChild(wrap);
   }
 
   function init(RAW_DATA){
