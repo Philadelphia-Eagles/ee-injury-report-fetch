@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eagles Injury Report — Grayscale Skeleton</title>
+<style>
+  /* Pure HTML/CSS wireframe of the injury report page layout. No JS, no
+     live data, no color-coding — just the structural skeleton in grayscale
+     so the layout can be reviewed on its own. */
+  :root{
+    --g-900:#1a1a1a;
+    --g-700:#4a4a4a;
+    --g-500:#8a8a8a;
+    --g-300:#c9c9c9;
+    --g-200:#dcdcdc;
+    --g-150:#e8e8e8;
+    --g-100:#f1f1f1;
+    --g-bg:#f4f4f4;
+    --white:#ffffff;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(0,0,0,.06), 0 6px 20px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--g-bg);color:var(--g-900);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  .page{max-width:1250px;margin:0 auto;padding:24px 20px 64px;}
+
+  /* ---------- Team tabs ---------- */
+  .team-tabs{
+    display:flex;gap:8px;margin-bottom:22px;background:var(--white);border:1px solid var(--g-200);
+    border-radius:14px;padding:6px;box-shadow:var(--shadow);flex-wrap:wrap;
+  }
+  .team-tab{
+    flex:1;min-width:150px;display:flex;align-items:center;gap:10px;justify-content:center;
+    padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;
+    color:var(--g-700);border:1px solid transparent;
+  }
+  .team-tab .logo-ph{width:24px;height:24px;border-radius:50%;background:var(--g-300);flex:0 0 auto;}
+  .team-tab .tab-count{font-weight:600;font-size:11.5px;color:inherit;opacity:.65;}
+  .team-tab.active{background:var(--g-900);color:#fff;border-color:var(--g-900);}
+  .team-tab.active .logo-ph{background:var(--g-500);}
+  .team-tab.active .tab-count{color:var(--g-200);}
+  .team-tab .flag-dot{width:7px;height:7px;border-radius:50%;background:var(--g-500);}
+
+  /* ---------- Team section head ---------- */
+  .team-section{margin-bottom:34px;}
+  .team-head{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    flex-wrap:wrap;margin-bottom:12px;
+  }
+  .team-id{display:flex;align-items:center;gap:12px;}
+  .team-logo-ph{width:42px;height:42px;border-radius:10px;background:var(--g-300);box-shadow:var(--shadow);}
+  .text-bar{display:inline-block;height:10px;border-radius:5px;background:var(--g-300);}
+  .team-name{font-size:19px;font-weight:700;}
+  .team-count{font-size:12.5px;color:var(--g-700);font-weight:500;}
+
+  .toolbar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    background:var(--white);border:1px solid var(--g-200);border-radius:999px;
+    padding:6px 8px 6px 14px;box-shadow:var(--shadow);
+  }
+  .key-btn{
+    display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;
+    font-size:12.5px;font-weight:600;color:var(--g-700);
+  }
+  .key-icon{
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:16px;height:16px;border-radius:50%;background:var(--g-900);color:#fff;
+    font-size:10px;font-weight:700;font-style:italic;font-family:Georgia,'Times New Roman',serif;
+  }
+  .key-toggle-ph{
+    font-size:10px;font-weight:700;color:var(--g-700);
+    background:var(--g-150);border:1px solid var(--g-200);border-radius:999px;padding:3px 9px;
+  }
+  .toolbar .sep{width:1px;height:20px;background:var(--g-200);}
+  .sort-ph{
+    display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;
+    font-size:12.5px;font-weight:600;color:var(--g-700);
+  }
+  .sort-ph .chev{font-size:11px;color:var(--g-500);}
+
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .chip{
+    border:1px solid var(--g-200);background:var(--white);border-radius:999px;padding:6px 11px;
+    font-size:12px;font-weight:600;color:var(--g-700);
+  }
+  .chip.active{background:var(--g-900);color:#fff;border-color:var(--g-900);}
+
+  /* ---------- Card grid ---------- */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;
+  }
+  .card{
+    background:var(--white);border:1px solid var(--g-200);border-radius:var(--radius);
+    padding:14px;display:flex;gap:12px;box-shadow:var(--shadow);
+  }
+  .avatar-ph{
+    flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:var(--g-200);
+    border:2px solid var(--g-150);
+  }
+  .card-body{flex:1;min-width:0;}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+  .pos-badge-ph{
+    flex:0 0 auto;font-size:10.5px;font-weight:700;color:#fff;background:var(--g-700);
+    border-radius:6px;padding:2px 10px;
+  }
+  .practice-row{display:flex;gap:6px;margin-top:10px;}
+  .practice-pill-ph{
+    flex:1;text-align:center;border-radius:8px;padding:4px 2px;background:var(--g-150);
+  }
+  .practice-pill-ph .day-ph{display:block;width:60%;margin:0 auto 4px;height:6px;border-radius:3px;background:var(--g-300);}
+  .practice-pill-ph .val-ph{display:block;width:40%;margin:0 auto;height:8px;border-radius:3px;background:var(--g-500);}
+  .status-row{margin-top:10px;}
+  .status-badge-ph{
+    display:inline-block;height:18px;width:70px;border-radius:999px;background:var(--g-200);
+  }
+  .empty-note-ph{
+    grid-column:1/-1;text-align:center;color:var(--g-500);font-size:13px;padding:20px 0;
+    border:1px dashed var(--g-300);border-radius:12px;
+  }
+
+  /* ---------- Bottom legend ---------- */
+  .legend{
+    margin-top:36px;background:var(--white);border:1px solid var(--g-200);border-radius:var(--radius);
+    padding:18px 20px;box-shadow:var(--shadow);font-size:12.5px;color:var(--g-700);
+  }
+  .legend h3{margin:0 0 10px;font-size:13.5px;color:var(--g-900);}
+  .legend-grid{display:flex;gap:28px;flex-wrap:wrap;}
+  .legend-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .legend-list li{display:flex;align-items:center;gap:8px;}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:var(--g-500);}
+
+  @media (max-width:640px){
+    .team-head{flex-direction:column;align-items:flex-start;}
+    .toolbar{width:100%;justify-content:space-between;}
+    .chip-row{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Team tabs -->
+  <div class="team-tabs">
+    <div class="team-tab active">
+      <span class="logo-ph"></span>
+      <span>Eagles</span>
+      <span class="tab-count">5</span>
+      <span class="flag-dot"></span>
+    </div>
+    <div class="team-tab">
+      <span class="logo-ph"></span>
+      <span>Cardinals</span>
+      <span class="tab-count">3</span>
+    </div>
+  </div>
+
+  <!-- Team section -->
+  <div class="team-section">
+    <div class="team-head">
+      <div class="team-id">
+        <div class="team-logo-ph"></div>
+        <div>
+          <div class="team-name">Team Name</div>
+          <div class="team-count">3 total players listed</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="key-btn">
+          <span class="key-icon">i</span>
+          Key
+          <span class="key-toggle-ph">Show</span>
+        </div>
+        <div class="sep"></div>
+        <div class="sort-ph">Sort: Status severity <span class="chev">&#9662;</span></div>
+      </div>
+    </div>
+
+    <div class="chip-row">
+      <div class="chip active">All</div>
+      <div class="chip">DNP in practice</div>
+      <div class="chip">LP Practice</div>
+      <div class="chip">Full</div>
+    </div>
+
+    <div class="grid">
+      <!-- Player card x6 -->
+      <div class="card">
+        <div class="avatar-ph"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="text-bar" style="width:90px;"></span>
+            <span class="pos-badge-ph">POS</span>
+          </div>
+          <span class="text-bar" style="width:70%;"></span>
+          <div class="practice-row">
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+          </div>
+          <div class="status-row"><span class="status-badge-ph"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="avatar-ph"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="text-bar" style="width:100px;"></span>
+            <span class="pos-badge-ph">POS</span>
+          </div>
+          <span class="text-bar" style="width:55%;"></span>
+          <div class="practice-row">
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+          </div>
+          <div class="status-row"><span class="status-badge-ph"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="avatar-ph"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="text-bar" style="width:80px;"></span>
+            <span class="pos-badge-ph">POS</span>
+          </div>
+          <span class="text-bar" style="width:65%;"></span>
+          <div class="practice-row">
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+          </div>
+          <div class="status-row"><span class="status-badge-ph"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Second team section -->
+  <div class="team-section">
+    <div class="team-head">
+      <div class="team-id">
+        <div class="team-logo-ph"></div>
+        <div>
+          <div class="team-name">Team Name</div>
+          <div class="team-count">3 total players listed</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="key-btn">
+          <span class="key-icon">i</span>
+          Key
+          <span class="key-toggle-ph">Show</span>
+        </div>
+        <div class="sep"></div>
+        <div class="sort-ph">Sort: Status severity <span class="chev">&#9662;</span></div>
+      </div>
+    </div>
+
+    <div class="chip-row">
+      <div class="chip">All</div>
+      <div class="chip active">DNP in practice</div>
+      <div class="chip">LP Practice</div>
+      <div class="chip">Full</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="avatar-ph"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="text-bar" style="width:90px;"></span>
+            <span class="pos-badge-ph">POS</span>
+          </div>
+          <span class="text-bar" style="width:70%;"></span>
+          <div class="practice-row">
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+          </div>
+          <div class="status-row"><span class="status-badge-ph"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="avatar-ph"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="text-bar" style="width:100px;"></span>
+            <span class="pos-badge-ph">POS</span>
+          </div>
+          <span class="text-bar" style="width:55%;"></span>
+          <div class="practice-row">
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+          </div>
+          <div class="status-row"><span class="status-badge-ph"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="avatar-ph"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="text-bar" style="width:80px;"></span>
+            <span class="pos-badge-ph">POS</span>
+          </div>
+          <span class="text-bar" style="width:65%;"></span>
+          <div class="practice-row">
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+            <div class="practice-pill-ph"><span class="day-ph"></span><span class="val-ph"></span></div>
+          </div>
+          <div class="status-row"><span class="status-badge-ph"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom legend -->
+  <div class="legend">
+    <h3>Legend</h3>
+    <div class="legend-grid">
+      <div>
+        <strong style="font-size:12.5px;color:var(--g-900);">Practice Status</strong>
+        <ul class="legend-list" style="margin-top:8px;">
+          <li><span class="dot"></span> FP — Full Participation</li>
+          <li><span class="dot"></span> LP — Limited Participation</li>
+          <li><span class="dot"></span> DNP — Did Not Participate</li>
+          <li><span class="dot"></span> — Not listed</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="font-size:12.5px;color:var(--g-900);">Game Status</strong>
+        <ul class="legend-list" style="margin-top:8px;">
+          <li><span class="dot"></span> Out</li>
+          <li><span class="dot"></span> Doubtful</li>
+          <li><span class="dot"></span> Questionable</li>
+          <li><span class="dot"></span> Not listed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -47,6 +47,7 @@
   .team-tab.active .tab-count{color:#cfe3e4;}
   .team-tab .flag-dot{width:7px;height:7px;border-radius:50%;background:var(--bad);display:none;}
   .team-tab.has-concern .flag-dot{display:inline-block;}
+  .team-tab .tab-mascot{display:none;}
 
   .team-section{margin-bottom:34px;}
   .team-head{
@@ -70,7 +71,19 @@
     border:none;outline:none;background:transparent;padding:7px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--kelly);cursor:pointer;
   }
   .toolbar .sep{width:1px;height:20px;background:var(--line);}
-  .chip-row{display:flex;gap:6px;}
+
+  .global-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;}
+  .view-toggle{display:flex;gap:2px;flex:0 0 auto;}
+  .view-btn{
+    border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;
+    width:32px;height:28px;border-radius:999px;color:var(--kelly);cursor:pointer;font-family:inherit;
+  }
+  .view-btn svg{width:16px;height:12px;display:block;}
+  .view-btn.active{background:var(--midnight);color:#fff;}
+  .view-btn-mobile{display:none;}
+  .chip-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .chip-group{display:flex;gap:6px;flex-wrap:wrap;}
+  .toolbar-slot{flex:0 0 auto;}
   .chip{
     border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .15s ease;
   }
@@ -80,6 +93,9 @@
   .grid{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px;
   }
+  .grid.view-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .grid.view-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .grid.view-condensed{display:flex;flex-direction:column;gap:6px;}
 
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
@@ -129,6 +145,42 @@
     grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:13px;padding:30px 0;
   }
 
+  /* Condensed view: cards collapse into compact table-like rows. */
+  .view-condensed .card{
+    padding:7px 12px;border-radius:10px;align-items:center;gap:10px;
+  }
+  .view-condensed .avatar{width:30px;height:30px;}
+  .view-condensed .card-body{display:flex;align-items:center;gap:14px;}
+  .view-condensed .card-top{flex:0 0 150px;gap:6px;}
+  .view-condensed .player-name{font-size:12.5px;}
+  .view-condensed .pos-badge{font-size:9.5px;padding:1px 5px;}
+  .view-condensed .injury-line{flex:1;min-width:0;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .view-condensed .practice-row{flex:0 0 auto;margin-top:0;gap:4px;}
+  .view-condensed .practice-pill{padding:2px 6px;min-width:34px;}
+  .view-condensed .practice-pill .day{display:none;}
+  .view-condensed .status-row{display:none;}
+  .view-condensed .status-badge{font-size:10px;padding:3px 8px;}
+  .view-condensed .status-label{white-space:nowrap;}
+
+  .key-callout{position:relative;flex:0 0 auto;}
+  .key-summary{
+    cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;
+    padding:7px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--kelly);
+    white-space:nowrap;
+  }
+  .key-summary::-webkit-details-marker{display:none;}
+  .key-summary::marker{content:'';}
+  .key-icon{
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:16px;height:16px;border-radius:50%;background:var(--midnight);color:#fff;
+    font-size:10px;font-weight:700;font-style:italic;font-family:Georgia,'Times New Roman',serif;
+  }
+  .key-panel{
+    position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:260px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);padding:12px 16px 16px;
+  }
+
   .legend{
     margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:18px 20px;box-shadow:var(--shadow);font-size:12.5px;color:var(--ink-soft);
@@ -143,11 +195,76 @@
 
   @media (max-width:640px){
     .team-head{flex-direction:column;align-items:flex-start;}
-    .toolbar{width:100%;}
+    .chip-row{flex-wrap:wrap;}
+    .toolbar-slot{width:100%;}
+    .global-toolbar{width:100%;justify-content:space-between;}
+    .team-tab .tab-full-name{display:none;}
+    .team-tab .tab-mascot{display:inline;}
+    .grid.view-4, .grid.view-3{grid-template-columns:1fr;}
+    .view-btn-desktop{display:none;}
+    .view-btn-mobile{display:inline-flex;}
+    .view-condensed .card-body{flex-wrap:wrap;row-gap:4px;}
+    .view-condensed .card-top{flex:1 1 120px;}
+    .view-condensed .practice-row{flex:0 0 auto;}
   }
 </style>
 <div class="eir-page page">
   <div class="team-tabs" id="teamTabs"></div>
+
+  <div class="global-toolbar" id="globalToolbarWrap">
+    <div class="toolbar">
+      <div class="view-toggle" data-role="view">
+        <button type="button" class="view-btn view-btn-desktop active" data-view="4" title="4 across" aria-label="4 across">
+          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="3.5" height="14" rx="1"/><rect x="5.5" y="0" width="3.5" height="14" rx="1"/><rect x="11" y="0" width="3.5" height="14" rx="1"/><rect x="16.5" y="0" width="3.5" height="14" rx="1"/></svg>
+        </button>
+        <button type="button" class="view-btn view-btn-desktop" data-view="3" title="3 across" aria-label="3 across">
+          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="5" height="14" rx="1"/><rect x="7.5" y="0" width="5" height="14" rx="1"/><rect x="15" y="0" width="5" height="14" rx="1"/></svg>
+        </button>
+        <button type="button" class="view-btn view-btn-mobile active" data-view="4" title="Stacked" aria-label="Stacked">
+          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="20" height="6" rx="1.5"/><rect x="0" y="8" width="20" height="6" rx="1.5"/></svg>
+        </button>
+        <button type="button" class="view-btn" data-view="condensed" title="Condensed list" aria-label="Condensed list">
+          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="20" height="3" rx="1"/><rect x="0" y="5.5" width="20" height="3" rx="1"/><rect x="0" y="11" width="20" height="3" rx="1"/></svg>
+        </button>
+      </div>
+      <div class="sep"></div>
+      <select id="globalSort">
+        <option value="severity">Sort: Status severity</option>
+        <option value="position">Sort: Position</option>
+        <option value="lastname">Sort: Last name (A–Z)</option>
+      </select>
+      <div class="sep"></div>
+      <details class="key-callout">
+        <summary class="key-summary">
+          <span class="key-icon">i</span>
+          Key
+        </summary>
+        <div class="key-panel">
+          <div class="legend-grid">
+            <div>
+              <strong style="font-size:12.5px;color:var(--ink);">Practice Status</strong>
+              <ul class="legend-list" style="margin-top:8px;">
+                <li><span class="dot fp"></span> FP — Full Participation</li>
+                <li><span class="dot lp"></span> LP — Limited Participation</li>
+                <li><span class="dot dnp"></span> DNP — Did Not Participate</li>
+                <li><span class="dot neutral"></span> — Not listed</li>
+              </ul>
+            </div>
+            <div>
+              <strong style="font-size:12.5px;color:var(--ink);">Game Status</strong>
+              <ul class="legend-list" style="margin-top:8px;">
+                <li><span class="dot out"></span> Out</li>
+                <li><span class="dot doubtful"></span> Doubtful</li>
+                <li><span class="dot questionable"></span> Questionable</li>
+                <li><span class="dot neutral"></span> Not listed</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
   <div id="sections"></div>
 
   <div class="legend">
@@ -257,7 +374,7 @@
           </div>
           <div class="injury-line">${p.injury}</div>
           <div class="practice-row">${days}</div>
-          <div class="status-row">${st.cls==='none' ? `<span class="status-label">Game Status: <span class="status-badge none">${st.label}</span></span>` : `<span class="status-badge ${st.cls}">${st.label}</span>`}</div>
+          <div class="status-row">${st.cls==='none' ? `<span class="status-label">Status: <span class="status-badge none">${st.label}</span></span>` : `<span class="status-badge ${st.cls}">${st.label}</span>`}</div>
         </div>
       </div>`;
   }
@@ -270,27 +387,20 @@
             <img class="team-logo" src="${team.logo_data || team.logo}" alt="${team.club} logo" data-fallback="${team.logo_data && team.logo ? team.logo : ''}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
             <div>
               <div class="team-name">${team.club}</div>
-              <div class="team-count">${team.players.length} players listed</div>
+              <div class="team-count">${team.players.length} total players listed</div>
             </div>
-          </div>
-          <div class="toolbar">
-            <select data-role="sort" data-team="${idx}">
-              <option value="severity">Sort: Status severity</option>
-              <option value="position">Sort: Position</option>
-              <option value="lastname">Sort: Last name (A–Z)</option>
-            </select>
           </div>
         </div>
         <div class="chip-row" data-role="filters" data-team="${idx}" style="margin-bottom:4px;">
-          <div class="chip active" data-filter="all">All</div>
-          <div class="chip" data-filter="out">Out</div>
-          <div class="chip" data-filter="doubtful">Doubtful</div>
-          <div class="chip" data-filter="questionable">Questionable</div>
-          <div class="chip" data-filter="dnp">DNP in practice</div>
-          <div class="chip" data-filter="lp">LP Practice</div>
-          <div class="chip" data-filter="full">Full</div>
+          <div class="chip-group">
+            <div class="chip active" data-filter="all">All</div>
+            <div class="chip" data-filter="dnp">DNP in practice</div>
+            <div class="chip" data-filter="lp">LP Practice</div>
+            <div class="chip" data-filter="full">Full</div>
+          </div>
+          <div class="toolbar-slot" data-role="toolbar-slot" data-team="${idx}"></div>
         </div>
-        <div class="grid" data-role="grid" data-team="${idx}"></div>
+        <div class="grid view-4" data-role="grid" data-team="${idx}"></div>
       </div>`;
   }
 
@@ -311,7 +421,8 @@
     return `
       <div class="team-tab${idx===0 ? ' active' : ''}${concernCls}" data-tab-idx="${idx}">
         <img src="${logo}" alt="${team.club} logo" data-fallback="${logoFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
-        <span>${team.club}</span>
+        <span class="tab-full-name">${team.club}</span>
+        <span class="tab-mascot">${team.club.split(' ').pop()}</span>
         <span class="tab-count">${team.players.length}</span>
         <span class="flag-dot" title="Has Out/Doubtful/Questionable players"></span>
       </div>`;
@@ -337,6 +448,14 @@
     });
     const selected = sectionsEl.querySelector(`.team-section[data-team-idx="${idx}"]`);
     if(selected) sectionsEl.insertBefore(selected, sectionsEl.firstChild);
+    attachToolbar(idx);
+  }
+  // The grid/sort/key control is a single shared element; it rides along in
+  // the toolbar-slot of whichever team's filter row is currently on top.
+  const globalToolbarEl = document.getElementById('globalToolbarWrap');
+  function attachToolbar(idx){
+    const slot = sectionsEl.querySelector(`[data-role="toolbar-slot"][data-team="${idx}"]`);
+    if(slot) slot.appendChild(globalToolbarEl);
   }
   tabsEl.addEventListener('click', e=>{
     const tab = e.target.closest('.team-tab');
@@ -355,7 +474,7 @@
   function render(idx){
     const team = DATA[idx];
     const section = sectionsEl.querySelector(`.team-section[data-team-idx="${idx}"]`);
-    const sortBy = section.querySelector('[data-role="sort"]').value;
+    const sortBy = document.getElementById('globalSort').value;
     const activeFilter = section.querySelector('.chip.active').dataset.filter;
     const grid = section.querySelector('[data-role="grid"]');
 
@@ -378,10 +497,33 @@
       : `<div class="empty-note">No players match this filter.</div>`;
   }
 
-  sectionsEl.addEventListener('change', e=>{
-    if(e.target.dataset.role==='sort'){
-      render(Number(e.target.dataset.team));
-    }
+  // Remembered across visits so a user's preferred grid layout sticks.
+  const VIEW_STORAGE_KEY = 'eirGridView';
+  function getStoredView(){
+    try { return localStorage.getItem(VIEW_STORAGE_KEY); } catch(e){ return null; }
+  }
+  function setStoredView(view){
+    try { localStorage.setItem(VIEW_STORAGE_KEY, view); } catch(e){}
+  }
+  function applyGridView(view){
+    document.querySelectorAll('.global-toolbar .view-btn').forEach(b=>{
+      b.classList.toggle('active', b.dataset.view===view);
+    });
+    sectionsEl.querySelectorAll('[data-role="grid"]').forEach(grid=>{
+      grid.classList.remove('view-4','view-3','view-condensed');
+      grid.classList.add('view-'+view);
+    });
+  }
+  applyGridView(getStoredView() || '4');
+
+  document.getElementById('globalSort').addEventListener('change', ()=>{
+    DATA.forEach((_, idx)=>render(idx));
+  });
+  document.querySelector('.global-toolbar .view-toggle').addEventListener('click', e=>{
+    const viewBtn = e.target.closest('.view-btn');
+    if(!viewBtn) return;
+    applyGridView(viewBtn.dataset.view);
+    setStoredView(viewBtn.dataset.view);
   });
   sectionsEl.addEventListener('click', e=>{
     const chip = e.target.closest('.chip');
