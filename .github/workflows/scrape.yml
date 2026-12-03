@@ -2,9 +2,13 @@ name: Scrape injury report
 
 on:
   schedule:
-    # 11:00, 15:00, and 19:00 UTC (~6am/10am/2pm ET) every day.
-    # Cheap to run; the commit step is a no-op when nothing changed.
-    - cron: "0 11,15,19 * * *"
+    # Every 15 min, all day. The report has no fixed publish time, and a
+    # time-of-day window would need manual upkeep for DST (cron runs in UTC
+    # with no DST awareness) and could still miss an early/late publish.
+    # Public repo => free Actions minutes, and the commit step below is a
+    # no-op when nothing changed, so round-the-clock polling costs nothing
+    # idle — it's simpler and more robust than a window, not just cheaper.
+    - cron: "*/15 * * * *"
   workflow_dispatch: {}
 
 permissions:
