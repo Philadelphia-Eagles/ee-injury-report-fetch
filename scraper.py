@@ -17,6 +17,16 @@ OUT_PATH = Path(__file__).parent / "data" / "injury-data.json"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; ee-injury-report-fetch/1.0)"}
 
 
+def force_crisp_headshot(src):
+    # The raw HTML's data-src is the site's own blur-up lazy-load placeholder
+    # (Cloudinary transform literally named "t_lazy"), swapped for the real
+    # photo only by the live page's own JS. We never run that JS, so rewrite
+    # the transform segment ourselves to a normal, non-blurred square crop.
+    if not src:
+        return src
+    return re.sub(r"/upload/.*?/f_auto/", "/upload/c_fill,g_face,h_200,w_200/f_auto/", src)
+
+
 def force_png_logo(src):
     if not src:
         return src
@@ -46,7 +56,9 @@ def scrape_container(container):
             {
                 "name": text(name_link) if name_link else text(name_span) or "?",
                 "href": name_link.get("href") if name_link else "",
-                "img": (img.get("data-src") or img.get("src")) if img else "",
+                "img": force_crisp_headshot(
+                    (img.get("data-src") or img.get("src")) if img else ""
+                ),
                 "position": text(tds[1]),
                 "injury": text(tds[2]),
                 "wed": text(tds[3]),
