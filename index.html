@@ -73,8 +73,9 @@
     border:none;outline:none;font-size:13.5px;min-width:140px;background:transparent;color:var(--ink);
   }
   .toolbar select{
-    border:none;outline:none;background:transparent;padding:7px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--kelly);cursor:pointer;
+    border:none;outline:none;background:transparent;padding:7px 10px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--kelly);cursor:pointer;
   }
+  .toolbar-label{font-size:12.5px;font-weight:700;color:var(--kelly);padding-left:8px;}
   .toolbar .sep{width:1px;height:20px;background:var(--line);}
 
   .global-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;}
@@ -234,10 +235,11 @@
         </button>
       </div>
       <div class="sep" aria-hidden="true"></div>
+      <span class="toolbar-label">Sort:</span>
       <select id="globalSort" aria-label="Sort players">
-        <option value="severity">Sort: Status</option>
-        <option value="position">Sort: Position</option>
-        <option value="lastname" selected>Sort: Alphabetically</option>
+        <option value="severity">Status</option>
+        <option value="position">Position</option>
+        <option value="lastname" selected>Alphabetically</option>
       </select>
       <div class="sep" aria-hidden="true"></div>
       <details class="key-callout">
