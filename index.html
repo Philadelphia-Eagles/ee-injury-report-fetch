@@ -313,14 +313,18 @@
   // NFL primary brand colors, keyed by the club abbreviation the logo URL
   // already carries (".../clubs/logos/PHI.png" -> "PHI"), so new opponents
   // pick up the right color with no per-week editing.
+  // Keyed by the abbreviation in the logo URL, which isn't always the
+  // standard team abbreviation (NFL.com's own CDN uses "AZ" for Arizona and
+  // "WSH" for Washington, for example) — both forms are included so the
+  // lookup doesn't silently fall through to the default color.
   const TEAM_COLORS = {
-    ARI:'#97233F', ATL:'#A71930', BAL:'#241773', BUF:'#00338D', CAR:'#0085CA',
+    ARI:'#97233F', AZ:'#97233F', ATL:'#A71930', BAL:'#241773', BUF:'#00338D', CAR:'#0085CA',
     CHI:'#0B162A', CIN:'#FB4F14', CLE:'#311D00', DAL:'#041E42', DEN:'#FB4F14',
-    DET:'#0076B6', GB:'#203731', HOU:'#03202F', IND:'#002C5F', JAX:'#101820',
+    DET:'#0076B6', GB:'#203731', HOU:'#03202F', IND:'#002C5F', JAX:'#101820', JAC:'#101820',
     KC:'#E31837', LAC:'#0080C6', LA:'#003594', LAR:'#003594', LV:'#000000',
     MIA:'#008E97', MIN:'#4F2683', NE:'#002244', NO:'#D3BC8D', NYG:'#0B2265',
     NYJ:'#125740', PHI:'#004C54', PIT:'#FFB612', SEA:'#002244', SF:'#AA0000',
-    TB:'#D50A0A', TEN:'#4B92DB', WAS:'#5A1414',
+    TB:'#D50A0A', TEN:'#4B92DB', WAS:'#5A1414', WSH:'#5A1414',
   };
   function abbrFromLogo(url){
     const m = (url||'').match(/\/clubs\/logos\/([A-Z]{2,3})(?:\.[a-z]+)?$/i);
