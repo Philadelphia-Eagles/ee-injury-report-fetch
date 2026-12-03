@@ -133,13 +133,12 @@
 
   .status-row{margin-top:10px;}
   .status-badge{
-    display:inline-block;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;
-    background:var(--neutral-bg);color:var(--neutral);
+    display:inline;font-size:11px;font-weight:700;color:var(--neutral);margin-left:4px;
   }
-  .status-badge.out{background:#fbe9e7;color:#c0392b;}
-  .status-badge.doubtful{background:#fdf0da;color:#c47f00;}
-  .status-badge.questionable{background:#e7f0fb;color:#1a5fb4;}
-  .status-badge.none{background:none;padding:0;border-radius:0;color:var(--ink-soft);margin-left:4px;}
+  .status-badge.out{color:#c0392b;}
+  .status-badge.doubtful{color:#c47f00;}
+  .status-badge.questionable{color:#1a5fb4;}
+  .status-badge.none{color:var(--ink-soft);}
   .status-label{font-size:11px;font-weight:600;color:var(--ink-soft);}
 
   .empty-note{
@@ -160,7 +159,6 @@
   .view-condensed .practice-pill{padding:2px 6px;min-width:34px;}
   .view-condensed .practice-pill .day{display:none;}
   .view-condensed .status-row{display:none;}
-  .view-condensed .status-badge{font-size:10px;padding:3px 8px;}
   .view-condensed .status-label{white-space:nowrap;}
 
   .key-callout{position:relative;flex:0 0 auto;}
@@ -460,7 +458,7 @@
           </div>
           <div class="injury-line">${p.injury}</div>
           <div class="practice-row">${days}</div>
-          <div class="status-row">${st.cls==='none' ? `<span class="status-label">Game Status: <span class="status-badge none">${st.label}</span></span>` : `<span class="status-badge ${st.cls}">${st.label}</span>`}</div>
+          <div class="status-row"><span class="status-label">Game Status: <span class="status-badge ${st.cls}">${st.label}</span></span></div>
         </div>
       </div>`;
   }
