@@ -1,0 +1,33 @@
+name: Scrape injury report
+
+on:
+  schedule:
+    # 11:00, 15:00, and 19:00 UTC (~6am/10am/2pm ET) every day.
+    # Cheap to run; the commit step is a no-op when nothing changed.
+    - cron: "0 11,15,19 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - run: python scraper.py
+
+      - name: Commit updated data if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/injury-data.json
+          git diff --cached --quiet && echo "No changes." || git commit -m "Update injury report data"
+          git push
