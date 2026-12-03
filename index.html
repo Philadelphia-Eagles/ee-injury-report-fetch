@@ -210,8 +210,11 @@
     .view-btn-desktop{display:none;}
     .view-btn-mobile{display:inline-flex;}
     .view-condensed .card-body{flex-wrap:wrap;row-gap:4px;}
-    .view-condensed .card-top{flex:1 1 120px;}
-    .view-condensed .injury-line{flex:1 1 auto;white-space:normal;overflow:visible;text-overflow:clip;}
+    /* Full-width rows so the badge and injury text both land flush against
+       the true right edge of the card, not a variable boundary that shifted
+       with every player's name length. */
+    .view-condensed .card-top{flex:1 1 100%;}
+    .view-condensed .injury-line{flex:1 1 100%;text-align:right;white-space:normal;overflow:visible;text-overflow:clip;}
     .view-condensed .practice-row{flex:0 0 100%;}
   }
 </style>
