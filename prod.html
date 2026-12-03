@@ -371,9 +371,14 @@
   function detectTestWeekId(){
     return weekIdFromPath('/week/' + (new URLSearchParams(location.search).get('testWeek') || ''));
   }
+  // The Eagles' Week 10 was a bye, so there's no real injury report for it -
+  // the scraper still picked up a stale/unrelated page for that slot, so
+  // treat it the same as a week that hasn't happened yet rather than show
+  // that leftover data.
+  const BYE_WEEKS = new Set(['REG-10']);
   const nativeDropdown = document.querySelector('.d3-o-dropdown');
   const weekId = detectPageWeekId() || detectTestWeekId() || RAW_DATA.current;
-  const weekEntry = RAW_DATA.weeks && RAW_DATA.weeks[weekId];
+  const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
   if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
   if(!weekEntry || !weekEntry.teams || !weekEntry.teams.length){
     const el = document.getElementById('sections');
