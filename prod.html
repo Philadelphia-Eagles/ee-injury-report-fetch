@@ -304,7 +304,72 @@
   // https://github.com/Philadelphia-Eagles/ee-injury-report-fetch
   const DATA_URL = 'https://raw.githubusercontent.com/Philadelphia-Eagles/ee-injury-report-fetch/main/data/injury-data.json';
 
-  function init(DATA){
+  // Dev-only: when the real NFL.com week dropdown isn't on the page (i.e.
+  // we're testing standalone, not embedded on the live site), show a small
+  // floating picker so a week other than the current one can be previewed.
+  // Picking one reloads with ?testWeek=<id>, the same full-page-navigation
+  // flow the real dropdown uses, so init() re-runs exactly as it would live.
+  function injectDevWeekPicker(RAW_DATA, activeWeekId){
+    const ids = Object.keys(RAW_DATA.weeks || {}).sort().reverse();
+    if(ids.length < 2) return;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#fff3cd;border:1px solid #d6a33a;border-radius:6px;padding:6px 8px;font:12px/1.4 -apple-system,sans-serif;color:#403000;box-shadow:0 2px 8px rgba(0,0,0,.2);';
+    const label = document.createElement('label');
+    label.textContent = 'Test week: ';
+    const select = document.createElement('select');
+    select.style.cssText = 'margin-left:4px;';
+    ids.forEach(id=>{
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = (RAW_DATA.weeks[id].label || id) + (id === RAW_DATA.current ? ' (current)' : '');
+      if(id === activeWeekId) opt.selected = true;
+      select.appendChild(opt);
+    });
+    select.addEventListener('change', ()=>{
+      const params = new URLSearchParams(location.search);
+      params.set('testWeek', select.value);
+      location.search = params.toString();
+    });
+    label.appendChild(select);
+    wrap.appendChild(label);
+    document.body.appendChild(wrap);
+  }
+
+  function init(RAW_DATA){
+  // The native week dropdown (".d3-o-dropdown") is a real <select> whose
+  // options are full page paths like "/team/injury-report/week/REG-12" -
+  // picking one is a normal page navigation, so this script re-runs fresh
+  // on whichever week's page the visitor lands on. Read that page's own
+  // selected option to know which week's data to show; RAW_DATA.current is
+  // only a fallback for when the dropdown itself can't be found.
+  function weekIdFromPath(path){
+    const m = (path || '').match(/\/week\/([A-Za-z]+-\d+)/);
+    return m ? m[1].toUpperCase() : null;
+  }
+  function detectPageWeekId(){
+    const select = document.querySelector('.d3-o-dropdown');
+    if(!select) return null;
+    const opt = select.selectedOptions && select.selectedOptions[0];
+    return weekIdFromPath(opt ? opt.value : select.value);
+  }
+  // Local/standalone testing has no native dropdown to read, so fall back to
+  // a `?testWeek=REG-12` query param - set by the dev week-picker injected
+  // below, which only appears when the native dropdown is absent (i.e. we're
+  // not actually embedded on the real NFL.com page), so it never shows up in
+  // production.
+  function detectTestWeekId(){
+    return weekIdFromPath('/week/' + (new URLSearchParams(location.search).get('testWeek') || ''));
+  }
+  const nativeDropdown = document.querySelector('.d3-o-dropdown');
+  const weekId = detectPageWeekId() || detectTestWeekId() || RAW_DATA.current;
+  const weekEntry = RAW_DATA.weeks && RAW_DATA.weeks[weekId];
+  if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
+  if(!weekEntry || !weekEntry.teams || !weekEntry.teams.length){
+    const el = document.getElementById('sections');
+    if(el) el.innerHTML = '<div class="empty-note">Injury report data for this week isn’t available yet.</div>';
+    return;
+  }
+  const DATA = weekEntry.teams;
 
   // NFL primary brand colors, keyed by the club abbreviation the logo URL
   // already carries (".../clubs/logos/PHI.png" -> "PHI"), so new opponents
@@ -356,17 +421,18 @@
     if(s==='DOUBTFUL') return 1;
     if(s==='QUESTIONABLE') return 2;
     // fall back to practice severity so DNP players surface above FP players
-    const worst = [p.wed,p.thu,p.fri].map(v=>(v||'').toUpperCase());
+    const worst = (p.practice||[]).map(v=>(v||'').toUpperCase());
     if(worst.includes('DNP')) return 3;
     if(worst.includes('LP')) return 4;
     return 5;
   }
 
-  function cardHTML(p){
+  function cardHTML(p, practiceDays){
     const st = statusInfo(p.status);
     const img = p.img_data || p.img || '';
     const imgFallback = p.img_data && p.img ? p.img : '';
-    const days = [['Wed',p.wed],['Thu',p.thu],['Fri',p.fri]].map(([d,v])=>{
+    const days = practiceDays.map((d,i)=>{
+      const v = p.practice ? p.practice[i] : '';
       const cls = practiceClass(v);
       return `<div class="practice-pill ${cls}"><span class="day">${d}</span>${v||'–'}</div>`;
     }).join('');
@@ -508,9 +574,9 @@
 
     let players = team.players.filter(p=>{
       if(activeFilter==='all') return true;
-      if(activeFilter==='dnp') return [p.wed,p.thu,p.fri].some(v=>(v||'').toUpperCase()==='DNP');
-      if(activeFilter==='lp') return [p.wed,p.thu,p.fri].some(v=>(v||'').toUpperCase()==='LP');
-      if(activeFilter==='full') return [p.wed,p.thu,p.fri].some(v=>(v||'').toUpperCase()==='FP');
+      if(activeFilter==='dnp') return (p.practice||[]).some(v=>(v||'').toUpperCase()==='DNP');
+      if(activeFilter==='lp') return (p.practice||[]).some(v=>(v||'').toUpperCase()==='LP');
+      if(activeFilter==='full') return (p.practice||[]).some(v=>(v||'').toUpperCase()==='FP');
       return (p.status||'').toLowerCase()===activeFilter;
     });
 
@@ -520,8 +586,9 @@
       return severity(a)-severity(b);
     });
 
+    const practiceDays = team.practiceDays || ['Wed','Thu','Fri'];
     grid.innerHTML = players.length
-      ? players.map(cardHTML).join('')
+      ? players.map(p=>cardHTML(p, practiceDays)).join('')
       : `<div class="empty-note">No players match this filter.</div>`;
   }
 
