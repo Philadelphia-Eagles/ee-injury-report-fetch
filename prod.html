@@ -85,7 +85,10 @@
   .chip-group{display:flex;gap:6px;flex-wrap:wrap;}
   .toolbar-slot{flex:0 0 auto;}
   .chip{
-    border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .15s ease;
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .15s ease;font-family:inherit;
+  }
+  .chip:focus-visible, .view-btn:focus-visible, .team-tab:focus-visible, .key-summary:focus-visible, .toolbar select:focus-visible{
+    outline:2px solid var(--midnight);outline-offset:2px;
   }
   .chip.active{background:var(--midnight);color:#fff;border-color:var(--midnight);}
   .chip:hover{border-color:var(--midnight);}
@@ -198,6 +201,7 @@
     .chip-row{flex-wrap:wrap;}
     .toolbar-slot{width:100%;}
     .global-toolbar{width:100%;justify-content:space-between;}
+    .toolbar{width:100%;justify-content:space-between;}
     .team-tab .tab-full-name{display:none;}
     .team-tab .tab-mascot{display:inline;}
     .grid.view-4, .grid.view-3{grid-template-columns:1fr;}
@@ -214,30 +218,30 @@
 
   <div class="global-toolbar" id="globalToolbarWrap">
     <div class="toolbar">
-      <div class="view-toggle" data-role="view">
-        <button type="button" class="view-btn view-btn-desktop active" data-view="4" title="4 across" aria-label="4 across">
-          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="3.5" height="14" rx="1"/><rect x="5.5" y="0" width="3.5" height="14" rx="1"/><rect x="11" y="0" width="3.5" height="14" rx="1"/><rect x="16.5" y="0" width="3.5" height="14" rx="1"/></svg>
+      <div class="view-toggle" data-role="view" role="group" aria-label="Grid layout">
+        <button type="button" class="view-btn view-btn-desktop active" data-view="4" title="4 across" aria-label="4 across" aria-pressed="true">
+          <svg viewBox="0 0 20 14" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="3.5" height="14" rx="1"/><rect x="5.5" y="0" width="3.5" height="14" rx="1"/><rect x="11" y="0" width="3.5" height="14" rx="1"/><rect x="16.5" y="0" width="3.5" height="14" rx="1"/></svg>
         </button>
-        <button type="button" class="view-btn view-btn-desktop" data-view="3" title="3 across" aria-label="3 across">
-          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="5" height="14" rx="1"/><rect x="7.5" y="0" width="5" height="14" rx="1"/><rect x="15" y="0" width="5" height="14" rx="1"/></svg>
+        <button type="button" class="view-btn view-btn-desktop" data-view="3" title="3 across" aria-label="3 across" aria-pressed="false">
+          <svg viewBox="0 0 20 14" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="5" height="14" rx="1"/><rect x="7.5" y="0" width="5" height="14" rx="1"/><rect x="15" y="0" width="5" height="14" rx="1"/></svg>
         </button>
-        <button type="button" class="view-btn view-btn-mobile active" data-view="4" title="Stacked" aria-label="Stacked">
-          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="20" height="6" rx="1.5"/><rect x="0" y="8" width="20" height="6" rx="1.5"/></svg>
+        <button type="button" class="view-btn view-btn-mobile active" data-view="4" title="Stacked" aria-label="Stacked" aria-pressed="true">
+          <svg viewBox="0 0 20 14" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="20" height="6" rx="1.5"/><rect x="0" y="8" width="20" height="6" rx="1.5"/></svg>
         </button>
-        <button type="button" class="view-btn" data-view="condensed" title="Condensed list" aria-label="Condensed list">
-          <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="0" width="20" height="3" rx="1"/><rect x="0" y="5.5" width="20" height="3" rx="1"/><rect x="0" y="11" width="20" height="3" rx="1"/></svg>
+        <button type="button" class="view-btn" data-view="condensed" title="Condensed list" aria-label="Condensed list" aria-pressed="false">
+          <svg viewBox="0 0 20 14" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="20" height="3" rx="1"/><rect x="0" y="5.5" width="20" height="3" rx="1"/><rect x="0" y="11" width="20" height="3" rx="1"/></svg>
         </button>
       </div>
-      <div class="sep"></div>
-      <select id="globalSort">
+      <div class="sep" aria-hidden="true"></div>
+      <select id="globalSort" aria-label="Sort players">
         <option value="severity">Sort: Status severity</option>
         <option value="position">Sort: Position</option>
         <option value="lastname">Sort: Last name (A–Z)</option>
       </select>
-      <div class="sep"></div>
+      <div class="sep" aria-hidden="true"></div>
       <details class="key-callout">
         <summary class="key-summary">
-          <span class="key-icon">i</span>
+          <span class="key-icon" aria-hidden="true">i</span>
           Key
         </summary>
         <div class="key-panel">
@@ -245,19 +249,19 @@
             <div>
               <strong style="font-size:12.5px;color:var(--ink);">Practice Status</strong>
               <ul class="legend-list" style="margin-top:8px;">
-                <li><span class="dot fp"></span> FP — Full Participation</li>
-                <li><span class="dot lp"></span> LP — Limited Participation</li>
-                <li><span class="dot dnp"></span> DNP — Did Not Participate</li>
-                <li><span class="dot neutral"></span> — Not listed</li>
+                <li><span class="dot fp" aria-hidden="true"></span> FP — Full Participation</li>
+                <li><span class="dot lp" aria-hidden="true"></span> LP — Limited Participation</li>
+                <li><span class="dot dnp" aria-hidden="true"></span> DNP — Did Not Participate</li>
+                <li><span class="dot neutral" aria-hidden="true"></span> — Not listed</li>
               </ul>
             </div>
             <div>
               <strong style="font-size:12.5px;color:var(--ink);">Game Status</strong>
               <ul class="legend-list" style="margin-top:8px;">
-                <li><span class="dot out"></span> Out</li>
-                <li><span class="dot doubtful"></span> Doubtful</li>
-                <li><span class="dot questionable"></span> Questionable</li>
-                <li><span class="dot neutral"></span> Not listed</li>
+                <li><span class="dot out" aria-hidden="true"></span> Out</li>
+                <li><span class="dot doubtful" aria-hidden="true"></span> Doubtful</li>
+                <li><span class="dot questionable" aria-hidden="true"></span> Questionable</li>
+                <li><span class="dot neutral" aria-hidden="true"></span> Not listed</li>
               </ul>
             </div>
           </div>
@@ -274,19 +278,19 @@
       <div>
         <strong style="font-size:12.5px;color:var(--ink);">Practice Status</strong>
         <ul class="legend-list" style="margin-top:8px;">
-          <li><span class="dot fp"></span> FP — Full Participation</li>
-          <li><span class="dot lp"></span> LP — Limited Participation</li>
-          <li><span class="dot dnp"></span> DNP — Did Not Participate</li>
-          <li><span class="dot neutral"></span> — Not listed</li>
+          <li><span class="dot fp" aria-hidden="true"></span> FP — Full Participation</li>
+          <li><span class="dot lp" aria-hidden="true"></span> LP — Limited Participation</li>
+          <li><span class="dot dnp" aria-hidden="true"></span> DNP — Did Not Participate</li>
+          <li><span class="dot neutral" aria-hidden="true"></span> — Not listed</li>
         </ul>
       </div>
       <div>
         <strong style="font-size:12.5px;color:var(--ink);">Game Status</strong>
         <ul class="legend-list" style="margin-top:8px;">
-          <li><span class="dot out"></span> Out</li>
-          <li><span class="dot doubtful"></span> Doubtful</li>
-          <li><span class="dot questionable"></span> Questionable</li>
-          <li><span class="dot neutral"></span> Not listed</li>
+          <li><span class="dot out" aria-hidden="true"></span> Out</li>
+          <li><span class="dot doubtful" aria-hidden="true"></span> Doubtful</li>
+          <li><span class="dot questionable" aria-hidden="true"></span> Questionable</li>
+          <li><span class="dot neutral" aria-hidden="true"></span> Not listed</li>
         </ul>
       </div>
     </div>
@@ -371,7 +375,7 @@
       : `<span class="player-name">${p.name}</span>`;
     return `
       <div class="card" data-name="${p.name.toLowerCase()}" data-position="${p.position}" data-status="${st.cls||'none'}">
-        <div class="avatar-wrap"><img class="avatar" src="${img}" alt="${p.name} headshot" loading="lazy" data-fallback="${imgFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}"></div>
+        <div class="avatar-wrap"><img class="avatar" src="${img}" alt="${p.name}" loading="lazy" data-fallback="${imgFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}"></div>
         <div class="card-body">
           <div class="card-top">
             ${nameInner}
@@ -379,7 +383,7 @@
           </div>
           <div class="injury-line">${p.injury}</div>
           <div class="practice-row">${days}</div>
-          <div class="status-row">${st.cls==='none' ? `<span class="status-label">Status: <span class="status-badge none">${st.label}</span></span>` : `<span class="status-badge ${st.cls}">${st.label}</span>`}</div>
+          <div class="status-row">${st.cls==='none' ? `<span class="status-label">Game Status: <span class="status-badge none">${st.label}</span></span>` : `<span class="status-badge ${st.cls}">${st.label}</span>`}</div>
         </div>
       </div>`;
   }
@@ -389,7 +393,7 @@
       <div class="team-section" data-team-idx="${idx}">
         <div class="team-head">
           <div class="team-id">
-            <img class="team-logo" src="${team.logo_data || team.logo}" alt="${team.club} logo" data-fallback="${team.logo_data && team.logo ? team.logo : ''}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
+            <img class="team-logo" src="${team.logo_data || team.logo}" alt="${team.club}" data-fallback="${team.logo_data && team.logo ? team.logo : ''}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
             <div>
               <div class="team-name">${team.club}</div>
               <div class="team-count">${team.players.length} total players listed</div>
@@ -397,11 +401,11 @@
           </div>
         </div>
         <div class="chip-row" data-role="filters" data-team="${idx}" style="margin-bottom:4px;">
-          <div class="chip-group">
-            <div class="chip active" data-filter="all">All</div>
-            <div class="chip" data-filter="dnp">DNP in practice</div>
-            <div class="chip" data-filter="lp">LP Practice</div>
-            <div class="chip" data-filter="full">Full</div>
+          <div class="chip-group" role="group" aria-label="Filter players by practice status">
+            <button type="button" class="chip active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="dnp" aria-pressed="false">DNP in practice</button>
+            <button type="button" class="chip" data-filter="lp" aria-pressed="false">LP Practice</button>
+            <button type="button" class="chip" data-filter="full" aria-pressed="false">Full</button>
           </div>
           <div class="toolbar-slot" data-role="toolbar-slot" data-team="${idx}"></div>
         </div>
@@ -424,22 +428,26 @@
     const logoFallback = team.logo_data && team.logo ? team.logo : '';
     const concernCls = hasConcern(team) ? ' has-concern' : '';
     return `
-      <div class="team-tab${idx===0 ? ' active' : ''}${concernCls}" data-tab-idx="${idx}">
-        <img src="${logo}" alt="${team.club} logo" data-fallback="${logoFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
+      <div class="team-tab${idx===0 ? ' active' : ''}${concernCls}" data-tab-idx="${idx}" role="tab" tabindex="${idx===0 ? '0' : '-1'}" aria-selected="${idx===0 ? 'true' : 'false'}">
+        <img src="${logo}" alt="${team.club}" data-fallback="${logoFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
         <span class="tab-full-name">${team.club}</span>
         <span class="tab-mascot">${team.club.split(' ').pop()}</span>
         <span class="tab-count">${team.players.length}</span>
-        <span class="flag-dot" title="Has Out/Doubtful/Questionable players"></span>
+        <span class="flag-dot" aria-hidden="true" title="Has Out/Doubtful/Questionable players"></span>
       </div>`;
   }
 
   const tabsEl = document.getElementById('teamTabs');
+  tabsEl.setAttribute('role', 'tablist');
+  tabsEl.setAttribute('aria-label', 'Teams');
   tabsEl.innerHTML = DATA.map(tabHTML).join('');
 
   function showTab(idx){
     tabsEl.querySelectorAll('.team-tab').forEach(t=>{
       const isActive = Number(t.dataset.tabIdx)===idx;
       t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', String(isActive));
+      t.setAttribute('tabindex', isActive ? '0' : '-1');
       if(isActive){
         const color = teamColor(DATA[idx]);
         t.style.background = color;
@@ -465,6 +473,21 @@
   tabsEl.addEventListener('click', e=>{
     const tab = e.target.closest('.team-tab');
     if(tab) showTab(Number(tab.dataset.tabIdx));
+  });
+  tabsEl.addEventListener('keydown', e=>{
+    const tab = e.target.closest('.team-tab');
+    if(!tab) return;
+    const tabs = Array.from(tabsEl.querySelectorAll('.team-tab'));
+    const current = tabs.indexOf(tab);
+    if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      showTab(Number(tab.dataset.tabIdx));
+    } else if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
+      e.preventDefault();
+      const next = tabs[(current + (e.key==='ArrowRight' ? 1 : tabs.length-1)) % tabs.length];
+      showTab(Number(next.dataset.tabIdx));
+      next.focus();
+    }
   });
   showTab(0);
 
@@ -512,7 +535,9 @@
   }
   function applyGridView(view){
     document.querySelectorAll('.global-toolbar .view-btn').forEach(b=>{
-      b.classList.toggle('active', b.dataset.view===view);
+      const isActive = b.dataset.view===view;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
     });
     sectionsEl.querySelectorAll('[data-role="grid"]').forEach(grid=>{
       grid.classList.remove('view-4','view-3','view-condensed');
@@ -534,8 +559,12 @@
     const chip = e.target.closest('.chip');
     if(chip){
       const row = chip.closest('[data-role="filters"]');
-      row.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      row.querySelectorAll('.chip').forEach(c=>{
+        c.classList.remove('active');
+        c.setAttribute('aria-pressed', 'false');
+      });
       chip.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
       render(Number(row.dataset.team));
     }
   });
