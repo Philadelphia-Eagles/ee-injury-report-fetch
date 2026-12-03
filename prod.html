@@ -94,7 +94,6 @@
   .grid{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px;
   }
-  .grid.view-4{grid-template-columns:repeat(4,minmax(0,1fr));}
   .grid.view-3{grid-template-columns:repeat(3,minmax(0,1fr));}
   .grid.view-condensed{display:flex;flex-direction:column;gap:6px;}
 
@@ -200,7 +199,7 @@
     .toolbar{width:100%;justify-content:space-between;}
     .team-tab .tab-full-name{display:none;}
     .team-tab .tab-mascot{display:inline;}
-    .grid.view-4, .grid.view-3{grid-template-columns:1fr;}
+    .grid.view-3{grid-template-columns:1fr;}
     .view-btn-desktop{display:none;}
     .view-btn-mobile{display:inline-flex;}
     .view-condensed .card-body{flex-wrap:wrap;row-gap:4px;}
@@ -215,13 +214,10 @@
   <div class="global-toolbar" id="globalToolbarWrap">
     <div class="toolbar">
       <div class="view-toggle" data-role="view" role="group" aria-label="Grid layout">
-        <button type="button" class="view-btn view-btn-desktop active" data-view="4" title="4 across" aria-label="4 across" aria-pressed="true">
-          <svg viewBox="0 0 20 14" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="3.5" height="14" rx="1"/><rect x="5.5" y="0" width="3.5" height="14" rx="1"/><rect x="11" y="0" width="3.5" height="14" rx="1"/><rect x="16.5" y="0" width="3.5" height="14" rx="1"/></svg>
-        </button>
-        <button type="button" class="view-btn view-btn-desktop" data-view="3" title="3 across" aria-label="3 across" aria-pressed="false">
+        <button type="button" class="view-btn view-btn-desktop active" data-view="3" title="3 across" aria-label="3 across" aria-pressed="true">
           <svg viewBox="0 0 20 14" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="5" height="14" rx="1"/><rect x="7.5" y="0" width="5" height="14" rx="1"/><rect x="15" y="0" width="5" height="14" rx="1"/></svg>
         </button>
-        <button type="button" class="view-btn view-btn-mobile active" data-view="4" title="Stacked" aria-label="Stacked" aria-pressed="true">
+        <button type="button" class="view-btn view-btn-mobile active" data-view="3" title="Stacked" aria-label="Stacked" aria-pressed="true">
           <svg viewBox="0 0 20 14" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="20" height="6" rx="1.5"/><rect x="0" y="8" width="20" height="6" rx="1.5"/></svg>
         </button>
         <button type="button" class="view-btn" data-view="condensed" title="Condensed list" aria-label="Condensed list" aria-pressed="false">
@@ -487,7 +483,7 @@
           </div>
           <div class="toolbar-slot" data-role="toolbar-slot" data-team="${idx}"></div>
         </div>
-        <div class="grid view-4" data-role="grid" data-team="${idx}"></div>
+        <div class="grid view-3" data-role="grid" data-team="${idx}"></div>
       </div>`;
   }
 
@@ -595,13 +591,14 @@
       : `<div class="empty-note">No players match this filter.</div>`;
   }
 
-  // Remembered across visits so a user's preferred grid layout sticks.
+  // Remembered across visits so a user's preferred grid layout and sort stick.
   const VIEW_STORAGE_KEY = 'eirGridView';
-  function getStoredView(){
-    try { return localStorage.getItem(VIEW_STORAGE_KEY); } catch(e){ return null; }
+  const SORT_STORAGE_KEY = 'eirSortBy';
+  function getStored(key){
+    try { return localStorage.getItem(key); } catch(e){ return null; }
   }
-  function setStoredView(view){
-    try { localStorage.setItem(VIEW_STORAGE_KEY, view); } catch(e){}
+  function setStored(key, value){
+    try { localStorage.setItem(key, value); } catch(e){}
   }
   function applyGridView(view){
     document.querySelectorAll('.global-toolbar .view-btn').forEach(b=>{
@@ -610,20 +607,26 @@
       b.setAttribute('aria-pressed', String(isActive));
     });
     sectionsEl.querySelectorAll('[data-role="grid"]').forEach(grid=>{
-      grid.classList.remove('view-4','view-3','view-condensed');
+      grid.classList.remove('view-3','view-condensed');
       grid.classList.add('view-'+view);
     });
   }
-  applyGridView(getStoredView() || '4');
+  applyGridView(getStored(VIEW_STORAGE_KEY) || '3');
 
-  document.getElementById('globalSort').addEventListener('change', ()=>{
+  const sortSelect = document.getElementById('globalSort');
+  const storedSort = getStored(SORT_STORAGE_KEY);
+  if(storedSort && sortSelect.querySelector(`option[value="${storedSort}"]`)){
+    sortSelect.value = storedSort;
+  }
+  sortSelect.addEventListener('change', ()=>{
+    setStored(SORT_STORAGE_KEY, sortSelect.value);
     DATA.forEach((_, idx)=>render(idx));
   });
   document.querySelector('.global-toolbar .view-toggle').addEventListener('click', e=>{
     const viewBtn = e.target.closest('.view-btn');
     if(!viewBtn) return;
     applyGridView(viewBtn.dataset.view);
-    setStoredView(viewBtn.dataset.view);
+    setStored(VIEW_STORAGE_KEY, viewBtn.dataset.view);
   });
   sectionsEl.addEventListener('click', e=>{
     const chip = e.target.closest('.chip');
