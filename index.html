@@ -315,7 +315,10 @@
   // Picking one reloads with ?testWeek=<id>, the same full-page-navigation
   // flow the real dropdown uses, so init() re-runs exactly as it would live.
   function injectDevWeekPicker(RAW_DATA, activeWeekId){
-    const ids = Object.keys(RAW_DATA.weeks || {}).sort().reverse();
+    // Only regular-season weeks are worth previewing here, in schedule order.
+    const ids = Object.keys(RAW_DATA.weeks || {})
+      .filter(id => id.startsWith('REG-'))
+      .sort((a,b) => Number(a.split('-')[1]) - Number(b.split('-')[1]));
     if(ids.length < 2) return;
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;background:#fff3cd;border:1px solid #d6a33a;border-radius:6px;padding:6px 8px;font:12px/1.4 -apple-system,sans-serif;color:#403000;box-shadow:0 2px 8px rgba(0,0,0,.2);';
