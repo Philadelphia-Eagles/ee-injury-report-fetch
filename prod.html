@@ -118,6 +118,16 @@
   .practice-pill.fp{background:#e7f6ee;color:#1b8a5a;}
   .practice-pill.lp{background:#fff6d6;color:#8a6d00;}
   .practice-pill.dnp{background:#fbe9e7;color:#c0392b;}
+  .practice-pill.unposted{cursor:help;position:relative;}
+  .practice-pill.unposted::after{
+    content:attr(data-tooltip);position:absolute;bottom:calc(100% + 6px);left:50%;
+    transform:translateX(-50%) translateY(4px);background:var(--midnight);color:#fff;
+    font-size:10.5px;font-weight:600;white-space:nowrap;padding:5px 8px;border-radius:6px;
+    opacity:0;pointer-events:none;transition:opacity .12s ease, transform .12s ease;z-index:20;
+  }
+  .practice-pill.unposted:hover::after,
+  .practice-pill.unposted:focus::after,
+  .practice-pill.unposted.show-tip::after{opacity:1;transform:translateX(-50%) translateY(0);}
 
   .status-row{margin-top:10px;}
   .status-badge{
@@ -508,7 +518,9 @@
     const days = practiceDays.map((d,i)=>{
       const v = p.practice ? p.practice[i] : '';
       const cls = practiceClass(v);
-      return `<div class="practice-pill ${cls}"><span class="day">${d}</span>${v||'–'}</div>`;
+      const unposted = !cls && (!v || v==='-');
+      const tipAttrs = unposted ? ' tabindex="0" data-tooltip="Injury Report not posted yet"' : '';
+      return `<div class="practice-pill ${cls}${unposted ? ' unposted' : ''}"${tipAttrs}><span class="day">${d}</span>${v||'–'}</div>`;
     }).join('');
     const nameInner = p.href
       ? `<a class="player-name" href="https://www.philadelphiaeagles.com${p.href}" target="_blank" rel="noopener">${p.name}</a>`
@@ -614,6 +626,15 @@
     calloutDetailsEls.forEach(d=>{
       if(d.open && !d.contains(e.target)) d.open = false;
     });
+  });
+  // Tap-to-show tooltip for not-yet-posted practice days (hover alone
+  // doesn't reliably work on touch devices).
+  document.addEventListener('click', e=>{
+    const pill = e.target.closest('.practice-pill.unposted');
+    document.querySelectorAll('.practice-pill.unposted.show-tip').forEach(el=>{
+      if(el !== pill) el.classList.remove('show-tip');
+    });
+    if(pill) pill.classList.toggle('show-tip');
   });
   tabsEl.addEventListener('click', e=>{
     const tab = e.target.closest('.team-tab');
