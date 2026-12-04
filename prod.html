@@ -472,7 +472,8 @@
     return {cls:'none', label:'–'};
   }
   function latestPractice(p){
-    const entries = (p.practice||[]).map(v=>(v||'').toUpperCase()).filter(Boolean);
+    const valid = new Set(['FP','LP','DNP']);
+    const entries = (p.practice||[]).map(v=>(v||'').toUpperCase()).filter(v=>valid.has(v));
     return entries.length ? entries[entries.length-1] : '';
   }
   function severity(p){
