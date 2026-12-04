@@ -26,12 +26,31 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # The scraped data is committed to its own "data" branch instead of
+      # main, so this bot's commits never collide with normal pushes to
+      # main. Seed data/injury-data.json from that branch first so
+      # scraper.py's own cache of already-scraped past weeks carries over.
+      - name: Load previous data from the data branch
+        run: |
+          mkdir -p data
+          git fetch origin data 2>/dev/null || true
+          git show origin/data:data/injury-data.json > data/injury-data.json 2>/dev/null || true
+
       - run: python scraper.py
 
-      - name: Commit updated data if changed
+      - name: Commit updated data to the data branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          cp data/injury-data.json /tmp/injury-data.json
+          if git show-ref --verify --quiet refs/remotes/origin/data; then
+            git checkout -B data origin/data
+          else
+            git checkout --orphan data
+            git rm -rf --quiet .
+          fi
+          mkdir -p data
+          cp /tmp/injury-data.json data/injury-data.json
           git add data/injury-data.json
           git diff --cached --quiet && echo "No changes." || git commit -m "Update injury report data"
-          git push
+          git push origin data
