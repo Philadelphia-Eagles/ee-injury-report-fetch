@@ -157,13 +157,12 @@
   }
   .view-condensed .avatar{width:40px;height:40px;}
   .view-condensed .card-body{display:flex;align-items:center;gap:14px;}
-  .view-condensed .card-top{flex:0 0 150px;gap:6px;}
+  .view-condensed .card-top{flex:0 0 150px;gap:6px;justify-content:flex-start;}
   .view-condensed .player-name{font-size:13.5px;}
-  .view-condensed .pos-badge{font-size:9.5px;padding:1px 5px;}
+  .view-condensed .pos-badge{font-size:9.5px;padding:2px 6px;}
   .view-condensed .injury-line{flex:1;min-width:0;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;}
   .view-condensed .practice-row{flex:0 0 auto;margin-top:0;gap:4px;}
-  .view-condensed .practice-pill{padding:2px 6px;min-width:34px;}
-  .view-condensed .practice-pill .day{display:none;}
+  .view-condensed .practice-pill{padding:3px 6px;min-width:38px;}
   .view-condensed .status-row{display:none;}
   .view-condensed .status-label{white-space:nowrap;}
 
@@ -209,13 +208,17 @@
     .grid.view-3{grid-template-columns:1fr;}
     .view-btn-desktop{display:none;}
     .view-btn-mobile{display:inline-flex;}
-    .view-condensed .card-body{flex-wrap:wrap;row-gap:4px;}
-    /* Full-width rows so the badge and injury text both land flush against
-       the true right edge of the card, not a variable boundary that shifted
-       with every player's name length. */
-    .view-condensed .card-top{flex:1 1 100%;}
-    .view-condensed .injury-line{flex:1 1 100%;text-align:right;white-space:normal;overflow:visible;text-overflow:clip;}
-    .view-condensed .practice-row{flex:0 0 100%;}
+    .view-condensed .avatar{width:52px;height:52px;}
+    /* Name, injury and badge all share one line: card-top is unwrapped and
+       reordered so the injury sits right next to the name (and is the item
+       that truncates if space is tight), while the position badge is
+       pushed all the way to the right edge. */
+    .view-condensed .card-body{flex-wrap:wrap;row-gap:4px;align-items:center;}
+    .view-condensed .card-top{display:contents;}
+    .view-condensed .player-name{order:1;flex:0 0 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
+    .view-condensed .injury-line{order:2;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0;margin-left:8px;}
+    .view-condensed .pos-badge{order:3;flex:0 0 auto;margin-left:auto;}
+    .view-condensed .practice-row{order:4;flex:0 0 100%;}
   }
 </style>
 </head>
