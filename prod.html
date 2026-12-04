@@ -471,6 +471,10 @@
     if(v==='QUESTIONABLE') return {cls:'questionable', label:'Questionable'};
     return {cls:'none', label:'–'};
   }
+  function latestPractice(p){
+    const entries = (p.practice||[]).map(v=>(v||'').toUpperCase()).filter(Boolean);
+    return entries.length ? entries[entries.length-1] : '';
+  }
   function severity(p){
     const s = (p.status||'').toUpperCase();
     if(s==='OUT') return 0;
@@ -633,9 +637,9 @@
 
     let players = team.players.filter(p=>{
       if(activeFilter==='all') return true;
-      if(activeFilter==='dnp') return (p.practice||[]).some(v=>(v||'').toUpperCase()==='DNP');
-      if(activeFilter==='lp') return (p.practice||[]).some(v=>(v||'').toUpperCase()==='LP');
-      if(activeFilter==='full') return (p.practice||[]).some(v=>(v||'').toUpperCase()==='FP');
+      if(activeFilter==='dnp') return latestPractice(p)==='DNP';
+      if(activeFilter==='lp') return latestPractice(p)==='LP';
+      if(activeFilter==='full') return latestPractice(p)==='FP';
       return (p.status||'').toLowerCase()===activeFilter;
     });
 
