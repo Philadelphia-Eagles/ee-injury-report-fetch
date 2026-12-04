@@ -43,6 +43,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           cp data/injury-data.json /tmp/injury-data.json
+          # Discard the scraper's uncommitted edit to the tracked copy of this
+          # file on main — it's already backed up to /tmp above — so the
+          # branch switch below isn't blocked by local changes it would
+          # overwrite.
+          git checkout -- data/injury-data.json 2>/dev/null || rm -f data/injury-data.json
           if git show-ref --verify --quiet refs/remotes/origin/data; then
             git checkout -B data origin/data
           else

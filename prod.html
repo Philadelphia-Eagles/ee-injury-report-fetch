@@ -77,8 +77,8 @@
   .chip:focus-visible, .view-btn:focus-visible, .team-tab:focus-visible, .key-summary:focus-visible, .filter-summary:focus-visible, .filter-panel select:focus-visible{
     outline:2px solid var(--midnight);outline-offset:2px;
   }
-  .chip.active{background:var(--midnight);color:#fff;border-color:var(--midnight);}
-  .chip:hover{border-color:var(--midnight);}
+  .chip.active{background:var(--team-color, var(--midnight));color:var(--team-text-color, #fff);border-color:var(--team-color, var(--midnight));}
+  .chip:hover{border-color:var(--team-color, var(--midnight));}
 
   .grid{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px;
@@ -104,7 +104,7 @@
   .player-name{font-weight:700;font-size:14.5px;line-height:1.2;}
   .player-name:hover{text-decoration:underline;}
   .pos-badge{
-    flex:0 0 auto;font-size:10.5px;font-weight:700;color:#fff;background:#004c54;
+    flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--team-text-color, #fff);background:var(--team-color, #004c54);
     border-radius:6px;padding:2px 6px;letter-spacing:.3px;
   }
   .injury-line{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
@@ -137,9 +137,9 @@
   .view-condensed .card{
     padding:7px 12px;border-radius:10px;align-items:center;gap:10px;
   }
-  .view-condensed .avatar{width:40px;height:40px;}
+  .view-condensed .avatar{width:46px;height:46px;}
   .view-condensed .card-body{display:flex;align-items:center;gap:14px;}
-  .view-condensed .card-top{flex:0 0 150px;gap:6px;justify-content:flex-start;}
+  .view-condensed .card-top{flex:0 0 168px;gap:6px;justify-content:space-between;}
   .view-condensed .player-name{font-size:13.5px;}
   .view-condensed .pos-badge{font-size:9.5px;padding:2px 6px;}
   .view-condensed .injury-line{flex:1;min-width:0;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;}
@@ -193,6 +193,15 @@
     width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;
     font-size:13px;font-weight:600;color:var(--kelly);background:#fff;cursor:pointer;
   }
+  .make-default-btn{
+    display:none;align-items:center;gap:6px;align-self:center;
+    border:1px solid var(--line);background:var(--silver-light);border-radius:8px;
+    cursor:pointer;font-family:inherit;font-size:10px;font-weight:700;color:var(--ink-soft);
+    padding:6px 10px;margin-top:4px;
+  }
+  .make-default-btn i{font-size:10.5px;}
+  .make-default-btn:not(.saved):hover{background:#fff;border-color:var(--midnight);color:var(--midnight);}
+  .make-default-btn.saved, .make-default-btn.saved:hover{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);cursor:default;}
 
   .legend{
     margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
@@ -216,15 +225,15 @@
     .grid.view-3{grid-template-columns:1fr;}
     .view-btn-desktop{display:none;}
     .view-btn-mobile{display:inline-flex;}
-    .view-condensed .avatar{width:52px;height:52px;}
+    .view-condensed .avatar{width:40px;height:40px;}
     /* Name, injury and badge all share one line: card-top is unwrapped and
        reordered so the injury sits right next to the name (and is the item
        that truncates if space is tight), while the position badge is
        pushed all the way to the right edge. */
     .view-condensed .card-body{flex-wrap:wrap;row-gap:4px;align-items:center;}
     .view-condensed .card-top{display:contents;}
-    .view-condensed .player-name{order:1;flex:0 0 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
-    .view-condensed .injury-line{order:2;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0;margin-left:8px;}
+    .view-condensed .player-name{order:1;flex:0 0 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:12px;}
+    .view-condensed .injury-line{order:2;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0;margin-left:8px;font-size:12px;}
     .view-condensed .pos-badge{order:3;flex:0 0 auto;margin-left:auto;}
     .view-condensed .practice-row{order:4;flex:0 0 100%;}
   }
@@ -288,6 +297,10 @@
             <option value="lastname" selected>Alphabetically</option>
           </select>
         </div>
+        <button type="button" class="make-default-btn" id="makeDefaultBtn">
+          <span class="make-default-label">Save Settings</span>
+          <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+        </button>
       </div>
     </details>
   </div>
@@ -516,14 +529,16 @@
   }
 
   function teamSectionHTML(team, idx){
+    const color = teamColor(team);
+    const textColor = readableTextColor(color);
     return `
-      <div class="team-section" data-team-idx="${idx}">
+      <div class="team-section" data-team-idx="${idx}" style="--team-color:${color};--team-text-color:${textColor};">
         <div class="team-head">
           <div class="team-id">
             <img class="team-logo" src="${team.logo_data || team.logo}" alt="${team.club}" data-fallback="${team.logo_data && team.logo ? team.logo : ''}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
             <div>
               <div class="team-name">${team.club}</div>
-              <div class="team-count">${team.players.length} total players listed</div>
+              <div class="team-count" data-role="count" data-team="${idx}">${team.players.length} total players listed</div>
             </div>
           </div>
         </div>
@@ -654,6 +669,13 @@
     grid.innerHTML = players.length
       ? players.map(p=>cardHTML(p, practiceDays)).join('')
       : `<div class="empty-note">No players match this filter.</div>`;
+
+    const countEl = section.querySelector('[data-role="count"]');
+    if(countEl){
+      countEl.textContent = activeFilter==='all'
+        ? `${team.players.length} total players listed`
+        : `${players.length} of ${team.players.length} players shown`;
+    }
   }
 
   // Remembered across visits so a user's preferred grid layout and sort stick.
@@ -676,22 +698,45 @@
       grid.classList.add('view-'+view);
     });
   }
-  applyGridView(getStored(VIEW_STORAGE_KEY) || '3');
+  // With no saved settings, the page defaults to condensed view, sorted
+  // alphabetically - not whatever the user last clicked around with, since
+  // changes only stick once they hit "Save Settings" below.
+  applyGridView(getStored(VIEW_STORAGE_KEY) || 'condensed');
 
   const sortSelect = document.getElementById('globalSort');
   const storedSort = getStored(SORT_STORAGE_KEY);
-  if(storedSort && sortSelect.querySelector(`option[value="${storedSort}"]`)){
-    sortSelect.value = storedSort;
+  sortSelect.value = (storedSort && sortSelect.querySelector(`option[value="${storedSort}"]`))
+    ? storedSort : 'lastname';
+
+  const makeDefaultBtn = document.getElementById('makeDefaultBtn');
+  const makeDefaultLabel = makeDefaultBtn.querySelector('.make-default-label');
+  const makeDefaultIcon = makeDefaultBtn.querySelector('i');
+  function showMakeDefaultBtn(){
+    makeDefaultBtn.style.display = 'inline-flex';
+    makeDefaultLabel.textContent = 'Save Settings';
+    makeDefaultIcon.className = 'fa-solid fa-bookmark';
+    makeDefaultBtn.classList.remove('saved');
   }
-  sortSelect.addEventListener('change', ()=>{
+  // Grid layout and sort only persist when the user explicitly clicks this -
+  // changing them just affects the current visit until they do.
+  makeDefaultBtn.addEventListener('click', ()=>{
+    const activeView = document.querySelector('.global-toolbar .view-btn.active');
+    setStored(VIEW_STORAGE_KEY, activeView ? activeView.dataset.view : 'condensed');
     setStored(SORT_STORAGE_KEY, sortSelect.value);
+    makeDefaultLabel.textContent = 'Saved';
+    makeDefaultIcon.className = 'fa-solid fa-check';
+    makeDefaultBtn.classList.add('saved');
+    setTimeout(()=>{ makeDefaultBtn.style.display = 'none'; }, 1200);
+  });
+  sortSelect.addEventListener('change', ()=>{
     DATA.forEach((_, idx)=>render(idx));
+    showMakeDefaultBtn();
   });
   document.querySelector('.global-toolbar .view-toggle').addEventListener('click', e=>{
     const viewBtn = e.target.closest('.view-btn');
     if(!viewBtn) return;
     applyGridView(viewBtn.dataset.view);
-    setStored(VIEW_STORAGE_KEY, viewBtn.dataset.view);
+    showMakeDefaultBtn();
   });
   sectionsEl.addEventListener('click', e=>{
     const chip = e.target.closest('.chip');
