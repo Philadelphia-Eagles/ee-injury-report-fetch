@@ -50,6 +50,9 @@
   .team-tab.active{background:var(--midnight);color:#fff;border-color:var(--midnight);}
   .team-tab.active .tab-count{color:#cfe3e4;}
   .team-tab .tab-mascot{display:none;}
+  .team-tab--pending{cursor:default;opacity:.55;}
+  .team-tab--pending:hover{background:none;}
+  .team-tab--pending img{filter:grayscale(1);}
 
   .team-section{margin-bottom:34px;}
   .team-head{
@@ -453,6 +456,15 @@
     return;
   }
   const DATA = weekEntry.teams;
+  // A game week always ends up with two teams' reports (home + away), but
+  // they don't post at the same time - if only one is up, name the other
+  // from the schedule page's opponent lookup (RAW_DATA.schedule) so there's
+  // a placeholder tab instead of the page just looking one team short. Only
+  // for the live current week - a past/future week previewed via the dev
+  // picker has no "still coming" to show.
+  const pendingOpponent = (weekId === RAW_DATA.current && DATA.length < 2)
+    ? (RAW_DATA.schedule && RAW_DATA.schedule[weekId])
+    : null;
 
   // NFL primary brand colors, keyed by the club abbreviation the logo URL
   // already carries (".../clubs/logos/PHI.png" -> "PHI"), so new opponents
@@ -586,10 +598,20 @@
       </div>`;
   }
 
+  function pendingTabHTML(opp){
+    return `
+      <div class="team-tab team-tab--pending" role="tab" aria-disabled="true" aria-selected="false" tabindex="-1" title="Injury report not posted yet">
+        <img src="${opp.logo}" alt="${opp.opponent}">
+        <span class="tab-full-name">${opp.opponent}</span>
+        <span class="tab-mascot">${opp.opponent.split(' ').pop()}</span>
+        <span class="tab-count">Coming soon</span>
+      </div>`;
+  }
+
   const tabsEl = document.getElementById('teamTabs');
   tabsEl.setAttribute('role', 'tablist');
   tabsEl.setAttribute('aria-label', 'Teams');
-  tabsEl.innerHTML = DATA.map(tabHTML).join('');
+  tabsEl.innerHTML = DATA.map(tabHTML).join('') + (pendingOpponent ? pendingTabHTML(pendingOpponent) : '');
 
   function showTab(idx){
     tabsEl.querySelectorAll('.team-tab').forEach(t=>{
@@ -641,13 +663,13 @@
     if(pill) pill.classList.toggle('show-tip');
   });
   tabsEl.addEventListener('click', e=>{
-    const tab = e.target.closest('.team-tab');
+    const tab = e.target.closest('.team-tab[data-tab-idx]');
     if(tab) showTab(Number(tab.dataset.tabIdx));
   });
   tabsEl.addEventListener('keydown', e=>{
-    const tab = e.target.closest('.team-tab');
+    const tab = e.target.closest('.team-tab[data-tab-idx]');
     if(!tab) return;
-    const tabs = Array.from(tabsEl.querySelectorAll('.team-tab'));
+    const tabs = Array.from(tabsEl.querySelectorAll('.team-tab[data-tab-idx]'));
     const current = tabs.indexOf(tab);
     if(e.key==='Enter' || e.key===' '){
       e.preventDefault();

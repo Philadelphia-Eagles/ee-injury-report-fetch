@@ -24,6 +24,7 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.philadelphiaeagles.com"
 INDEX_PATH = "/team/injury-report/"
+SCHEDULE_PATH = "/schedule/"
 OUT_PATH = Path(__file__).parent / "data" / "injury-data.json"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; ee-injury-report-fetch/1.0)"}
 REQUEST_DELAY_SECONDS = 0.5
@@ -117,6 +118,34 @@ def scrape_container(container):
     return {"club": club_name, "logo": logo_src, "practiceDays": practice_days, "players": players}
 
 
+def scrape_schedule(soup):
+    """Returns {week_id: {"opponent", "logo"}} from the schedule page's
+    matchup cards, so a week's opponent is known even before that team has
+    posted its own injury report (and so has no container on INDEX_PATH yet).
+    Each card's own wrapper id (e.g. "colts-at-eagles-2026-reg-14") carries
+    the season type and week number in the same "REG-14" / "PRE-1" form
+    discover_weeks() uses, which is sturdier than the card's visible "WEEK N"
+    text - that text is blank for not-yet-played games.
+    """
+    schedule = {}
+    for card in soup.select(".nfl-o-matchup-cards"):
+        wrapper = card.find_parent(attrs={"id": True})
+        if not wrapper:
+            continue
+        m = re.search(r"-(reg|pre|hof)-(\d+)$", wrapper["id"])
+        if not m:
+            continue
+        week_id = f"{m.group(1).upper()}-{m.group(2)}"
+        logo_img = card.select_one(".nfl-o-matchup-cards__team-logo img")
+        schedule[week_id] = {
+            "opponent": text(card.select_one(".nfl-o-matchup-cards__team-full-name")),
+            "logo": force_png_logo(
+                (logo_img.get("data-src") or logo_img.get("src")) if logo_img else ""
+            ),
+        }
+    return schedule
+
+
 def scrape_teams(soup):
     containers = soup.select(".nfl-o-injury-report__container")
     teams = [scrape_container(c) for c in containers]
@@ -159,6 +188,14 @@ def main():
     cache["weeks"][current_id] = {"label": current_label, "teams": current_teams}
     print(f"Scraped current week {current_id}: {len(current_teams)} team(s), "
           f"{sum(len(t['players']) for t in current_teams)} player(s)")
+
+    # Schedule is re-scraped fresh every run, same as the current week - it's
+    # one extra request, and it's the only way prod.html can name/show the
+    # opponent before that team has posted its own report.
+    try:
+        cache["schedule"] = scrape_schedule(fetch_soup(SCHEDULE_PATH))
+    except requests.RequestException as e:
+        print(f"Skipping schedule refresh: {e}", file=sys.stderr)
 
     # Past (and any already-known) weeks don't change once their game has
     # been played, so each one only ever needs to be scraped once.
