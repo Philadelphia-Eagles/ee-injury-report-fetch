@@ -51,6 +51,11 @@ def text(el):
 
 def fetch_soup(path):
     resp = requests.get(BASE_URL + path, headers=HEADERS, timeout=20)
+    if not resp.ok:
+        print(
+            f"GET {path} -> {resp.status_code}\n{resp.text[:500]}",
+            file=sys.stderr,
+        )
     resp.raise_for_status()
     return BeautifulSoup(resp.text, "html.parser")
 
@@ -122,7 +127,12 @@ def main():
     index_soup = fetch_soup(INDEX_PATH)
     weeks, current_id = discover_weeks(index_soup)
     if not current_id:
-        print("Could not determine the currently selected week.", file=sys.stderr)
+        print(
+            "Could not determine the currently selected week. "
+            f"Dropdown present: {bool(index_soup.select_one('.d3-o-dropdown'))}, "
+            f"page title: {text(index_soup.select_one('title'))!r}",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     cache = {"current": None, "weeks": {}}
@@ -137,7 +147,13 @@ def main():
     current_label = next((w["label"] for w in weeks if w["id"] == current_id), current_id)
     current_teams = scrape_teams(index_soup)
     if not current_teams:
-        print("No injury report containers found for the current week.", file=sys.stderr)
+        containers = index_soup.select(".nfl-o-injury-report__container")
+        print(
+            "No injury report containers found for the current week. "
+            f"Raw containers on page: {len(containers)}, "
+            f"page title: {text(index_soup.select_one('title'))!r}",
+            file=sys.stderr,
+        )
         sys.exit(1)
     cache["current"] = current_id
     cache["weeks"][current_id] = {"label": current_label, "teams": current_teams}
