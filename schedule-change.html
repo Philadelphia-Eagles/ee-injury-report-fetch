@@ -473,6 +473,19 @@
   // preview of another one - used below instead of comparing against
   // RAW_DATA.current, since weekId can now legitimately differ from it.
   const isLiveView = !testWeekOverride;
+  // The dropdown itself is a plain native <select> (no separate decorative
+  // label layer), so flipping which <option> carries `selected` is enough to
+  // make it visually agree with the week we're actually showing below it -
+  // without this, when our date math picks a different week than the site's
+  // own (lagging) default, the dropdown would still display the old week
+  // number while the content underneath shows the new one. Skip this for an
+  // explicit ?testWeek= preview, where showing another week's real dropdown
+  // state would be misleading.
+  if(isLiveView && nativeDropdown){
+    const matchOpt = Array.from(nativeDropdown.options)
+      .find(opt => weekIdFromPath(opt.value) === weekId);
+    if(matchOpt) matchOpt.selected = true;
+  }
   const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
   if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
   if(!weekEntry || !weekEntry.teams || !weekEntry.teams.length){
