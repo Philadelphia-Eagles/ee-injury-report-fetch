@@ -1,4 +1,3 @@
-<script src="https://kit.fontawesome.com/71a696f217.js" crossorigin="anonymous"></script>
 <style>
   /* Everything below is scoped under .eir-page so dropping this into another
      site's CMS cannot reset that page's body, *, or a tags. */
@@ -6,8 +5,8 @@
       border-radius: 12px !important;
      }
   .eir-page{
-    --midnight:#004C54;
-    --midnight-dark:#00343a;
+    --midnight:#076B3B;
+    --midnight-dark:#05502c;
     --silver:#A5ACAF;
     --silver-light:#ECEFEF;
     --kelly:#565a5c;
@@ -71,7 +70,7 @@
     border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;
     width:32px;height:28px;border-radius:999px;color:var(--kelly);cursor:pointer;font-family:inherit;
   }
-  .view-btn i{font-size:13px;}
+  .view-btn svg{width:13px;height:13px;flex:0 0 auto;}
   .view-btn.active{background:var(--midnight);color:#fff;}
   .view-btn-mobile{display:none;}
   .toolbar-slot{flex:0 0 auto;}
@@ -110,7 +109,7 @@
   .player-name{font-weight:700;font-size:14.5px;line-height:1.2;}
   .player-name:hover{text-decoration:underline;}
   .pos-badge{
-    flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--team-text-color, #fff);background:var(--team-color, #004c54);
+    flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--team-text-color, #fff);background:var(--team-color, #076B3B);
     border-radius:6px;padding:2px 6px;letter-spacing:.3px;
   }
   .injury-line{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
@@ -172,7 +171,7 @@
   }
   .key-summary::-webkit-details-marker{display:none;}
   .key-summary::marker{content:'';}
-  .key-icon{font-size:13px;color:var(--midnight);}
+  .key-icon{width:13px;height:13px;color:var(--midnight);flex:0 0 auto;}
   .key-panel{
     position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:260px;
     background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -189,7 +188,7 @@
   .filter-summary::-webkit-details-marker{display:none;}
   .filter-summary::marker{content:'';}
   .filter-summary:hover{background:var(--silver-light);}
-  .filter-summary i{font-size:13px;}
+  .filter-summary img{width:14px;height:14px;object-fit:contain;display:block;}
   .filter-panel{
     position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:200px;
     background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -215,7 +214,7 @@
     cursor:pointer;font-family:inherit;font-size:10px;font-weight:700;color:var(--ink-soft);
     padding:6px 10px;margin-top:4px;
   }
-  .make-default-btn i{font-size:10.5px;}
+  .make-default-btn svg{width:10.5px;height:10.5px;flex:0 0 auto;}
   .make-default-btn:not(.saved):hover{background:#fff;border-color:var(--midnight);color:var(--midnight);}
   .make-default-btn.saved, .make-default-btn.saved:hover{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);cursor:default;}
 
@@ -261,7 +260,7 @@
   <div class="global-toolbar" id="globalToolbarWrap">
     <details class="key-callout">
       <summary class="key-summary">
-        <i class="fa-solid fa-circle-info key-icon" aria-hidden="true"></i>
+        <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg>
         Key
       </summary>
       <div class="key-panel">
@@ -289,20 +288,20 @@
     </details>
     <details class="filter-callout">
       <summary class="filter-summary" aria-label="Grid layout and sort options" title="Grid layout and sort options">
-        <i class="fa-solid fa-filter" aria-hidden="true"></i>
+        <img src="https://static.clubs.nfl.com/image/upload/v1698952597/eagles/ls3uyoebn0i4wwpsea0t.png" alt="" aria-hidden="true">
       </summary>
       <div class="filter-panel">
         <div>
           <div class="filter-panel-label">Grid</div>
           <div class="view-toggle" data-role="view" role="group" aria-label="Grid layout">
             <button type="button" class="view-btn view-btn-desktop active" data-view="3" title="Grid" aria-label="Grid" aria-pressed="true">
-              <i class="fa-solid fa-table-columns" aria-hidden="true"></i> Grid
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg> Grid
             </button>
             <button type="button" class="view-btn view-btn-mobile active" data-view="3" title="Stacked" aria-label="Stacked" aria-pressed="true">
-              <i class="fa-solid fa-grip-lines" aria-hidden="true"></i> Stacked
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="16" x2="20" y2="16"/></svg> Stacked
             </button>
             <button type="button" class="view-btn" data-view="condensed" title="Condensed list" aria-label="Condensed list" aria-pressed="false">
-              <i class="fa-solid fa-list" aria-hidden="true"></i> Condensed
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg> Condensed
             </button>
           </div>
         </div>
@@ -316,7 +315,7 @@
         </div>
         <button type="button" class="make-default-btn" id="makeDefaultBtn">
           <span class="make-default-label">Save Settings</span>
-          <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+          <span class="make-default-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg></span>
         </button>
       </div>
     </details>
@@ -479,7 +478,7 @@
     DET:'#0076B6', GB:'#203731', HOU:'#03202F', IND:'#002C5F', JAX:'#101820', JAC:'#101820',
     KC:'#E31837', LAC:'#0080C6', LA:'#003594', LAR:'#003594', LV:'#000000',
     MIA:'#008E97', MIN:'#4F2683', NE:'#002244', NO:'#D3BC8D', NYG:'#0B2265',
-    NYJ:'#125740', PHI:'#004C54', PIT:'#FFB612', SEA:'#002244', SF:'#AA0000',
+    NYJ:'#125740', PHI:'#076B3B', PIT:'#FFB612', SEA:'#002244', SF:'#AA0000',
     TB:'#D50A0A', TEN:'#4B92DB', WAS:'#5A1414', WSH:'#5A1414',
   };
   function abbrFromLogo(url){
@@ -487,7 +486,7 @@
     return m ? m[1].toUpperCase() : '';
   }
   function teamColor(team){
-    return TEAM_COLORS[abbrFromLogo(team.logo)] || '#004C54';
+    return TEAM_COLORS[abbrFromLogo(team.logo)] || '#076B3B';
   }
   function readableTextColor(hex){
     const n = hex.replace('#','');
@@ -757,11 +756,13 @@
 
   const makeDefaultBtn = document.getElementById('makeDefaultBtn');
   const makeDefaultLabel = makeDefaultBtn.querySelector('.make-default-label');
-  const makeDefaultIcon = makeDefaultBtn.querySelector('i');
+  const makeDefaultIcon = makeDefaultBtn.querySelector('.make-default-icon');
+  const BOOKMARK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>';
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>';
   function showMakeDefaultBtn(){
     makeDefaultBtn.style.display = 'inline-flex';
     makeDefaultLabel.textContent = 'Save Settings';
-    makeDefaultIcon.className = 'fa-solid fa-bookmark';
+    makeDefaultIcon.innerHTML = BOOKMARK_SVG;
     makeDefaultBtn.classList.remove('saved');
   }
   // Grid layout and sort only persist when the user explicitly clicks this -
@@ -771,7 +772,7 @@
     setStored(VIEW_STORAGE_KEY, activeView ? activeView.dataset.view : 'condensed');
     setStored(SORT_STORAGE_KEY, sortSelect.value);
     makeDefaultLabel.textContent = 'Saved';
-    makeDefaultIcon.className = 'fa-solid fa-check';
+    makeDefaultIcon.innerHTML = CHECK_SVG;
     makeDefaultBtn.classList.add('saved');
     setTimeout(()=>{ makeDefaultBtn.style.display = 'none'; }, 1200);
   });

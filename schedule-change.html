@@ -1,0 +1,861 @@
+<style>
+  /* Everything below is scoped under .eir-page so dropping this into another
+     site's CMS cannot reset that page's body, *, or a tags. */
+     .d3-o-dropdown{
+      border-radius: 12px !important;
+     }
+  .eir-page{
+    --midnight:#076B3B;
+    --midnight-dark:#05502c;
+    --silver:#A5ACAF;
+    --silver-light:#ECEFEF;
+    --kelly:#565a5c;
+    --bg:#f4f6f6;
+    --card:#ffffff;
+    --ink:#101418;
+    --ink-soft:#5b6467;
+    --line:#e2e6e6;
+    --ok:#1b8a5a;
+    --ok-bg:#e7f6ee;
+    --warn:#c47f00;
+    --warn-bg:#fdf0da;
+    --bad:#c0392b;
+    --bad-bg:#fbe9e7;
+    --neutral:#8a9194;
+    --neutral-bg:#eef0f0;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,20,24,.06), 0 6px 20px rgba(16,20,24,.08);
+
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .eir-page, .eir-page *{box-sizing:border-box;}
+  .eir-page a{color:inherit;text-decoration:none;}
+
+  .page{max-width:1250px;margin:0 auto;padding:24px 20px 64px;}
+
+  .team-tabs{
+    display:flex;gap:8px;margin-bottom:22px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:6px;box-shadow:var(--shadow);flex-wrap:wrap;
+  }
+  .team-tab{
+    flex:1;min-width:150px;display:flex;align-items:center;gap:10px;justify-content:center;
+    padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;
+    color:var(--ink-soft);border:1px solid transparent;transition:all .15s ease;
+  }
+  .team-tab img{width:24px;height:24px;object-fit:contain;}
+  .team-tab .tab-count{font-weight:600;font-size:11.5px;color:inherit;opacity:.75;}
+  .team-tab:hover{background:var(--silver-light);}
+  .team-tab.active{background:var(--midnight);color:#fff;border-color:var(--midnight);}
+  .team-tab.active .tab-count{color:#cfe3e4;}
+  .team-tab .tab-mascot{display:none;}
+  .team-tab--pending{cursor:default;opacity:.55;}
+  .team-tab--pending:hover{background:none;}
+  .team-tab--pending img{filter:grayscale(1);}
+
+  .team-section{margin-bottom:34px;}
+  .team-head{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    flex-wrap:wrap;margin-bottom:12px;
+  }
+  .team-id{display:flex;align-items:center;gap:12px;}
+  .team-logo{width:42px;height:42px;border-radius:10px;background:#fff;box-shadow:var(--shadow);object-fit:contain;padding:4px;}
+  .team-name{font-size:19px;font-weight:700;}
+  .team-count{font-size:12.5px;color:var(--ink-soft);font-weight:500;}
+
+
+  .global-toolbar{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+  .view-toggle{display:flex;gap:2px;flex:0 0 auto;}
+  .view-btn{
+    border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;
+    width:32px;height:28px;border-radius:999px;color:var(--kelly);cursor:pointer;font-family:inherit;
+  }
+  .view-btn svg{width:13px;height:13px;flex:0 0 auto;}
+  .view-btn.active{background:var(--midnight);color:#fff;}
+  .view-btn-mobile{display:none;}
+  .toolbar-slot{flex:0 0 auto;}
+  .chip-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .chip-group{display:flex;gap:6px;flex-wrap:wrap;}
+  .chip{
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .15s ease;font-family:inherit;
+  }
+  .chip:focus-visible, .view-btn:focus-visible, .team-tab:focus-visible, .key-summary:focus-visible, .filter-summary:focus-visible, .filter-panel select:focus-visible{
+    outline:2px solid var(--midnight);outline-offset:2px;
+  }
+  .chip.active{background:var(--team-color, var(--midnight));color:var(--team-text-color, #fff);border-color:var(--team-color, var(--midnight));}
+  .chip:hover{border-color:var(--team-color, var(--midnight));}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px;
+  }
+  .grid.view-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .grid.view-condensed{display:flex;flex-direction:column;gap:6px;}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;display:flex;gap:12px;box-shadow:var(--shadow);position:relative;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,20,24,.08), 0 10px 26px rgba(16,20,24,.12);}
+
+  .avatar-wrap{flex:0 0 auto;}
+  .avatar{
+    width:58px;height:58px;border-radius:50%;object-fit:cover;background:var(--silver-light);
+    border:2px solid var(--silver-light);display:block;
+  }
+
+  .card-body{flex:1;min-width:0;}
+  .card-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+  .player-name{font-weight:700;font-size:14.5px;line-height:1.2;}
+  .player-name:hover{text-decoration:underline;}
+  .pos-badge{
+    flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--team-text-color, #fff);background:var(--team-color, #076B3B);
+    border-radius:6px;padding:2px 6px;letter-spacing:.3px;
+  }
+  .injury-line{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+
+  .practice-row{display:flex;gap:6px;margin-top:10px;}
+  .practice-pill{
+    flex:1;text-align:center;border-radius:8px;padding:4px 2px;font-size:10.5px;font-weight:700;
+    background:var(--neutral-bg);color:var(--neutral);
+  }
+  .practice-pill .day{display:block;font-size:8.5px;font-weight:600;opacity:.75;letter-spacing:.4px;text-transform:uppercase;margin-bottom:1px;}
+  .practice-pill.fp{background:#e7f6ee;color:#1b8a5a;}
+  .practice-pill.lp{background:#fff6d6;color:#8a6d00;}
+  .practice-pill.dnp{background:#fbe9e7;color:#c0392b;}
+  .practice-pill.unposted{cursor:help;position:relative;}
+  .practice-pill.unposted::after{
+    content:attr(data-tooltip);position:absolute;bottom:calc(100% + 6px);left:50%;
+    transform:translateX(-50%) translateY(4px);background:var(--midnight);color:#fff;
+    font-size:10.5px;font-weight:600;white-space:nowrap;padding:5px 8px;border-radius:6px;
+    opacity:0;pointer-events:none;transition:opacity .12s ease, transform .12s ease;z-index:20;
+  }
+  .practice-pill.unposted:hover::after,
+  .practice-pill.unposted:focus::after,
+  .practice-pill.unposted.show-tip::after{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .status-row{margin-top:10px;}
+  .status-badge{
+    display:inline;font-size:11px;font-weight:700;color:var(--neutral);margin-left:4px;
+  }
+  .status-badge.out{color:#c0392b;}
+  .status-badge.doubtful{color:#c25400;}
+  .status-badge.questionable{color:#7f6000;}
+  .status-badge.none{color:var(--ink-soft);}
+  .status-label{font-size:11px;font-weight:600;color:var(--ink-soft);}
+
+  .empty-note{
+    grid-column:1/-1;text-align:center;color:var(--ink-soft);font-size:13px;padding:30px 0;
+  }
+
+  /* Condensed view: cards collapse into compact table-like rows. */
+  .view-condensed .card{
+    padding:7px 12px;border-radius:10px;align-items:center;gap:10px;
+  }
+  .view-condensed .avatar{width:46px;height:46px;}
+  .view-condensed .card-body{display:flex;align-items:center;gap:14px;}
+  .view-condensed .card-top{flex:0 0 168px;gap:6px;justify-content:space-between;}
+  .view-condensed .player-name{font-size:13.5px;}
+  .view-condensed .pos-badge{font-size:9.5px;padding:2px 6px;}
+  .view-condensed .injury-line{flex:1;min-width:0;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;}
+  .view-condensed .practice-row{flex:0 0 auto;margin-top:0;gap:4px;}
+  .view-condensed .practice-pill{padding:3px 6px;min-width:38px;}
+  .view-condensed .status-row{display:block;flex:0 0 auto;margin-top:0;}
+  .view-condensed .status-label{white-space:nowrap;}
+
+  .key-callout{position:relative;flex:0 0 auto;}
+  .key-summary{
+    cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;
+    padding:7px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--kelly);
+    white-space:nowrap;background:#fff;border:1px solid var(--line);
+  }
+  .key-summary::-webkit-details-marker{display:none;}
+  .key-summary::marker{content:'';}
+  .key-icon{width:13px;height:13px;color:var(--midnight);flex:0 0 auto;}
+  .key-panel{
+    position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:260px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);padding:12px 16px 16px;
+  }
+
+  /* Funnel button: opens the grid-layout/sort popover. */
+  .filter-callout{position:relative;flex:0 0 auto;}
+  .filter-summary{
+    cursor:pointer;list-style:none;display:inline-flex;align-items:center;justify-content:center;
+    width:32px;height:28px;border-radius:999px;color:var(--kelly);
+    background:#fff;border:1px solid var(--line);
+  }
+  .filter-summary::-webkit-details-marker{display:none;}
+  .filter-summary::marker{content:'';}
+  .filter-summary:hover{background:var(--silver-light);}
+  .filter-summary img{width:14px;height:14px;object-fit:contain;display:block;}
+  .filter-panel{
+    position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:200px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:12px;
+  }
+  .filter-panel-label{
+    font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;
+    letter-spacing:.4px;margin-bottom:6px;
+  }
+  .filter-panel .view-toggle{flex-direction:column;gap:4px;}
+  .filter-panel .view-btn{
+    width:auto;height:auto;justify-content:flex-start;gap:8px;padding:7px 9px;
+    border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-soft);
+  }
+  .filter-panel .view-btn.active{color:#fff;}
+  .filter-panel select{
+    width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;
+    font-size:13px;font-weight:600;color:var(--kelly);background:#fff;cursor:pointer;
+  }
+  .make-default-btn{
+    display:none;align-items:center;gap:6px;align-self:center;
+    border:1px solid var(--line);background:var(--silver-light);border-radius:8px;
+    cursor:pointer;font-family:inherit;font-size:10px;font-weight:700;color:var(--ink-soft);
+    padding:6px 10px;margin-top:4px;
+  }
+  .make-default-btn svg{width:10.5px;height:10.5px;flex:0 0 auto;}
+  .make-default-btn:not(.saved):hover{background:#fff;border-color:var(--midnight);color:var(--midnight);}
+  .make-default-btn.saved, .make-default-btn.saved:hover{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);cursor:default;}
+
+  .legend{
+    margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;box-shadow:var(--shadow);font-size:12.5px;color:var(--ink-soft);
+  }
+  .legend h3{margin:0 0 10px;font-size:13.5px;color:var(--ink);}
+  .legend-grid{display:flex;gap:28px;flex-wrap:wrap;}
+  .legend-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .legend-list li{display:flex;align-items:center;gap:8px;}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
+  .dot.fp{background:var(--ok);} .dot.lp{background:var(--warn);} .dot.dnp{background:var(--bad);} .dot.neutral{background:var(--neutral);}
+  .dot.out{background:var(--bad);} .dot.doubtful{background:#c25400;} .dot.questionable{background:#7f6000;}
+
+  @media (max-width:640px){
+    .team-head{flex-direction:column;align-items:flex-start;}
+    .chip-row{flex-wrap:nowrap;}
+    .toolbar-slot{flex:0 0 auto;width:auto;}
+    .global-toolbar{width:auto;justify-content:flex-end;}
+    .team-tab .tab-full-name{display:none;}
+    .team-tab .tab-mascot{display:inline;}
+    .grid.view-3{grid-template-columns:1fr;}
+    .view-btn-desktop{display:none;}
+    .view-btn-mobile{display:inline-flex;}
+    .view-condensed .avatar{width:40px;height:40px;}
+    /* Name, injury and badge all share one line: card-top is unwrapped and
+       reordered so the injury sits right next to the name (and is the item
+       that truncates if space is tight), while the position badge is
+       pushed all the way to the right edge. */
+    .view-condensed .card-body{flex-wrap:wrap;row-gap:4px;align-items:center;}
+    .view-condensed .card-top{display:contents;}
+    .view-condensed .player-name{order:1;flex:0 0 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:12px;}
+    .view-condensed .injury-line{order:2;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0;margin-left:8px;font-size:12px;}
+    .view-condensed .pos-badge{order:3;flex:0 0 auto;margin-left:auto;}
+    .view-condensed .practice-row{order:4;flex:0 0 100%;}
+    .view-condensed .status-row{order:5;flex:0 0 100%;}
+  }
+</style>
+<div class="eir-page page">
+  <div class="team-tabs" id="teamTabs"></div>
+
+  <div class="global-toolbar" id="globalToolbarWrap">
+    <details class="key-callout">
+      <summary class="key-summary">
+        <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg>
+        Key
+      </summary>
+      <div class="key-panel">
+        <div class="legend-grid">
+          <div>
+            <strong style="font-size:12.5px;color:var(--ink);">Practice Status</strong>
+            <ul class="legend-list" style="margin-top:8px;">
+              <li><span class="dot fp" aria-hidden="true"></span> FP — Full Participation</li>
+              <li><span class="dot lp" aria-hidden="true"></span> LP — Limited Participation</li>
+              <li><span class="dot dnp" aria-hidden="true"></span> DNP — Did Not Participate</li>
+              <li><span class="dot neutral" aria-hidden="true"></span> — Not listed</li>
+            </ul>
+          </div>
+          <div>
+            <strong style="font-size:12.5px;color:var(--ink);">Game Status</strong>
+            <ul class="legend-list" style="margin-top:8px;">
+              <li><span class="dot out" aria-hidden="true"></span> Out</li>
+              <li><span class="dot doubtful" aria-hidden="true"></span> Doubtful</li>
+              <li><span class="dot questionable" aria-hidden="true"></span> Questionable</li>
+              <li><span class="dot neutral" aria-hidden="true"></span> Not listed</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+    <details class="filter-callout">
+      <summary class="filter-summary" aria-label="Grid layout and sort options" title="Grid layout and sort options">
+        <img src="https://static.clubs.nfl.com/image/upload/v1698952597/eagles/ls3uyoebn0i4wwpsea0t.png" alt="" aria-hidden="true">
+      </summary>
+      <div class="filter-panel">
+        <div>
+          <div class="filter-panel-label">Grid</div>
+          <div class="view-toggle" data-role="view" role="group" aria-label="Grid layout">
+            <button type="button" class="view-btn view-btn-desktop active" data-view="3" title="Grid" aria-label="Grid" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg> Grid
+            </button>
+            <button type="button" class="view-btn view-btn-mobile active" data-view="3" title="Stacked" aria-label="Stacked" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="16" x2="20" y2="16"/></svg> Stacked
+            </button>
+            <button type="button" class="view-btn" data-view="condensed" title="Condensed list" aria-label="Condensed list" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg> Condensed
+            </button>
+          </div>
+        </div>
+        <div>
+          <div class="filter-panel-label">Sort</div>
+          <select id="globalSort" aria-label="Sort players">
+            <option value="severity">Status</option>
+            <option value="position">Position</option>
+            <option value="lastname" selected>Alphabetically</option>
+          </select>
+        </div>
+        <button type="button" class="make-default-btn" id="makeDefaultBtn">
+          <span class="make-default-label">Save Settings</span>
+          <span class="make-default-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg></span>
+        </button>
+      </div>
+    </details>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="legend">
+    <h3>Legend</h3>
+    <div class="legend-grid">
+      <div>
+        <strong style="font-size:12.5px;color:var(--ink);">Practice Status</strong>
+        <ul class="legend-list" style="margin-top:8px;">
+          <li><span class="dot fp" aria-hidden="true"></span> FP — Full Participation</li>
+          <li><span class="dot lp" aria-hidden="true"></span> LP — Limited Participation</li>
+          <li><span class="dot dnp" aria-hidden="true"></span> DNP — Did Not Participate</li>
+          <li><span class="dot neutral" aria-hidden="true"></span> — Not listed</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="font-size:12.5px;color:var(--ink);">Game Status</strong>
+        <ul class="legend-list" style="margin-top:8px;">
+          <li><span class="dot out" aria-hidden="true"></span> Out</li>
+          <li><span class="dot doubtful" aria-hidden="true"></span> Doubtful</li>
+          <li><span class="dot questionable" aria-hidden="true"></span> Questionable</li>
+          <li><span class="dot neutral" aria-hidden="true"></span> Not listed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Data is scraped on a schedule by a GitHub Action and committed here, so
+  // this page always shows the latest injury report with no manual edits:
+  // https://github.com/Philadelphia-Eagles/ee-injury-report-fetch
+  const DATA_URL = 'https://raw.githubusercontent.com/Philadelphia-Eagles/ee-injury-report-fetch/data/data/injury-data.json';
+
+  // Dev-only: when the real NFL.com week dropdown isn't on the page (i.e.
+  // we're testing standalone, not embedded on the live site), show a small
+  // floating picker so a week other than the current one can be previewed.
+  // Picking one reloads with ?testWeek=<id>, the same full-page-navigation
+  // flow the real dropdown uses, so init() re-runs exactly as it would live.
+  function injectDevWeekPicker(RAW_DATA, activeWeekId){
+    // Only regular-season weeks are worth previewing here, in schedule order.
+    const ids = Object.keys(RAW_DATA.weeks || {})
+      .filter(id => id.startsWith('REG-'))
+      .sort((a,b) => Number(a.split('-')[1]) - Number(b.split('-')[1]));
+    if(ids.length < 2) return;
+    // On mobile the fixed top-right placement sits on top of the team tabs,
+    // so it switches to a centered, static banner above them there instead;
+    // desktop keeps the original floating corner badge.
+    const style = document.createElement('style');
+    style.textContent = `
+      .dev-week-picker{position:fixed;top:8px;right:8px;z-index:99999;background:#fff3cd;border:1px solid #d6a33a;border-radius:6px;padding:6px 8px;font:12px/1.4 -apple-system,sans-serif;color:#403000;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+      @media (max-width:640px){
+        .dev-week-picker{position:static;display:flex;justify-content:center;width:100%;margin:0 0 12px;box-sizing:border-box;}
+      }
+    `;
+    document.head.appendChild(style);
+    const wrap = document.createElement('div');
+    wrap.className = 'dev-week-picker';
+    const label = document.createElement('label');
+    label.textContent = 'Test week: ';
+    const select = document.createElement('select');
+    select.style.cssText = 'margin-left:4px;';
+    ids.forEach(id=>{
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = (RAW_DATA.weeks[id].label || id) + (id === RAW_DATA.current ? ' (current)' : '');
+      if(id === activeWeekId) opt.selected = true;
+      select.appendChild(opt);
+    });
+    select.addEventListener('change', ()=>{
+      const params = new URLSearchParams(location.search);
+      params.set('testWeek', select.value);
+      location.search = params.toString();
+    });
+    label.appendChild(select);
+    wrap.appendChild(label);
+    const page = document.querySelector('.eir-page');
+    if(page) page.insertBefore(wrap, page.firstChild);
+    else document.body.appendChild(wrap);
+  }
+
+  function init(RAW_DATA){
+  // raw.githubusercontent.com serves from many cache edges, so for a few
+  // minutes after a push some requests can still return the old flat-array
+  // schema (just a bare array of teams, no week dropdown support) while
+  // others already have the new {current, weeks} shape. Normalize here so a
+  // stale edge response can't blank the page.
+  if(Array.isArray(RAW_DATA)){
+    const teams = RAW_DATA.map(team => ({
+      ...team,
+      practiceDays: team.practiceDays || ['Wed','Thu','Fri'],
+      players: team.players.map(p => ({...p, practice: p.practice || [p.wed, p.thu, p.fri]})),
+    }));
+    RAW_DATA = {current: 'CURRENT', weeks: {CURRENT: {label: 'Current week', teams}}};
+  }
+  // The native week dropdown (".d3-o-dropdown") is a real <select> whose
+  // options are full page paths like "/team/injury-report/week/REG-12" -
+  // picking one is a normal page navigation, so this script re-runs fresh
+  // on whichever week's page the visitor lands on. Read that page's own
+  // selected option to know which week's data to show; RAW_DATA.current is
+  // only a fallback for when the dropdown itself can't be found.
+  function weekIdFromPath(path){
+    const m = (path || '').match(/\/week\/([A-Za-z]+-\d+)/);
+    return m ? m[1].toUpperCase() : null;
+  }
+  function detectPageWeekId(){
+    const select = document.querySelector('.d3-o-dropdown');
+    if(!select) return null;
+    const opt = select.selectedOptions && select.selectedOptions[0];
+    return weekIdFromPath(opt ? opt.value : select.value);
+  }
+  // Local/standalone testing has no native dropdown to read, so fall back to
+  // a `?testWeek=REG-12` query param - set by the dev week-picker injected
+  // below, which only appears when the native dropdown is absent (i.e. we're
+  // not actually embedded on the real NFL.com page), so it never shows up in
+  // production.
+  function detectTestWeekId(){
+    return weekIdFromPath('/week/' + (new URLSearchParams(location.search).get('testWeek') || ''));
+  }
+  // The Eagles' Week 10 was a bye, so there's no real injury report for it -
+  // the scraper still picked up a stale/unrelated page for that slot, so
+  // treat it the same as a week that hasn't happened yet rather than show
+  // that leftover data.
+  const BYE_WEEKS = new Set(['REG-10']);
+  // EXPERIMENT (schedule-change.html only, not in prod.html): the site's own
+  // dropdown "selected" option is what detectPageWeekId() reads, but it has
+  // been observed lagging the real calendar by a few days - e.g. still
+  // pointing at last week well into the next week's practice reports, even
+  // though that next week's report is already live at its own URL. Pick the
+  // week whose game hasn't kicked off yet (per the schedule page's own game
+  // times, via RAW_DATA.schedule[*].gameTime) ahead of the DOM's own
+  // selection, so the page doesn't wait on the site to flip its default.
+  function computeDateBasedWeekId(){
+    const schedule = RAW_DATA.schedule || {};
+    const now = new Date();
+    const upcoming = Object.keys(schedule)
+      .filter(id => id.startsWith('REG-') && schedule[id].gameTime)
+      .map(id => ({id, gameTime: new Date(schedule[id].gameTime)}))
+      .filter(w => !isNaN(w.gameTime))
+      .sort((a,b) => a.gameTime - b.gameTime)
+      .find(w => w.gameTime >= now);
+    return upcoming ? upcoming.id : null;
+  }
+  const nativeDropdown = document.querySelector('.d3-o-dropdown');
+  // An explicit ?testWeek= preview always wins; otherwise prefer the
+  // schedule's own date math over the (possibly lagging) DOM selection.
+  const testWeekOverride = detectTestWeekId();
+  const weekId = testWeekOverride || computeDateBasedWeekId() || detectPageWeekId() || RAW_DATA.current;
+  // Whether this is really "today's live week" rather than a deliberate
+  // preview of another one - used below instead of comparing against
+  // RAW_DATA.current, since weekId can now legitimately differ from it.
+  const isLiveView = !testWeekOverride;
+  const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
+  if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
+  if(!weekEntry || !weekEntry.teams || !weekEntry.teams.length){
+    const el = document.getElementById('sections');
+    if(el) el.innerHTML = '<div class="empty-note">Injury report data for this week isn’t available yet.</div>';
+    return;
+  }
+  const DATA = weekEntry.teams;
+  // A game week always ends up with two teams' reports (home + away), but
+  // they don't post at the same time - if only one is up, name the other
+  // from the schedule page's opponent lookup (RAW_DATA.schedule) so there's
+  // a placeholder tab instead of the page just looking one team short. Only
+  // for the live current week - a past/future week previewed via the dev
+  // picker has no "still coming" to show.
+  const pendingOpponent = (isLiveView && DATA.length < 2)
+    ? (RAW_DATA.schedule && RAW_DATA.schedule[weekId])
+    : null;
+
+  // NFL primary brand colors, keyed by the club abbreviation the logo URL
+  // already carries (".../clubs/logos/PHI.png" -> "PHI"), so new opponents
+  // pick up the right color with no per-week editing.
+  // Keyed by the abbreviation in the logo URL, which isn't always the
+  // standard team abbreviation (NFL.com's own CDN uses "AZ" for Arizona and
+  // "WSH" for Washington, for example) — both forms are included so the
+  // lookup doesn't silently fall through to the default color.
+  const TEAM_COLORS = {
+    ARI:'#97233F', AZ:'#97233F', ATL:'#A71930', BAL:'#241773', BUF:'#00338D', CAR:'#0085CA',
+    CHI:'#0B162A', CIN:'#FB4F14', CLE:'#311D00', DAL:'#041E42', DEN:'#FB4F14',
+    DET:'#0076B6', GB:'#203731', HOU:'#03202F', IND:'#002C5F', JAX:'#101820', JAC:'#101820',
+    KC:'#E31837', LAC:'#0080C6', LA:'#003594', LAR:'#003594', LV:'#000000',
+    MIA:'#008E97', MIN:'#4F2683', NE:'#002244', NO:'#D3BC8D', NYG:'#0B2265',
+    NYJ:'#125740', PHI:'#076B3B', PIT:'#FFB612', SEA:'#002244', SF:'#AA0000',
+    TB:'#D50A0A', TEN:'#4B92DB', WAS:'#5A1414', WSH:'#5A1414',
+  };
+  function abbrFromLogo(url){
+    const m = (url||'').match(/\/clubs\/logos\/([A-Z]{2,3})(?:\.[a-z]+)?$/i);
+    return m ? m[1].toUpperCase() : '';
+  }
+  function teamColor(team){
+    return TEAM_COLORS[abbrFromLogo(team.logo)] || '#076B3B';
+  }
+  function readableTextColor(hex){
+    const n = hex.replace('#','');
+    const r = parseInt(n.substr(0,2),16), g = parseInt(n.substr(2,2),16), b = parseInt(n.substr(4,2),16);
+    const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
+    return luminance > 0.6 ? '#101418' : '#ffffff';
+  }
+
+  function practiceClass(v){
+    v = (v||'').toUpperCase();
+    if(v==='FP') return 'fp';
+    if(v==='LP') return 'lp';
+    if(v==='DNP') return 'dnp';
+    return '';
+  }
+  function statusInfo(v){
+    v = (v||'').toUpperCase();
+    if(v==='OUT') return {cls:'out', label:'Out'};
+    if(v==='DOUBTFUL') return {cls:'doubtful', label:'Doubtful'};
+    if(v==='QUESTIONABLE') return {cls:'questionable', label:'Questionable'};
+    return {cls:'none', label:'–'};
+  }
+  function latestPractice(p){
+    const valid = new Set(['FP','LP','DNP']);
+    const entries = (p.practice||[]).map(v=>(v||'').toUpperCase()).filter(v=>valid.has(v));
+    return entries.length ? entries[entries.length-1] : '';
+  }
+  function severity(p){
+    const s = (p.status||'').toUpperCase();
+    if(s==='OUT') return 0;
+    if(s==='DOUBTFUL') return 1;
+    if(s==='QUESTIONABLE') return 2;
+    // fall back to practice severity so DNP players surface above FP players
+    const worst = (p.practice||[]).map(v=>(v||'').toUpperCase());
+    if(worst.includes('DNP')) return 3;
+    if(worst.includes('LP')) return 4;
+    return 5;
+  }
+
+  function cardHTML(p, practiceDays){
+    const st = statusInfo(p.status);
+    const img = p.img_data || p.img || '';
+    const imgFallback = p.img_data && p.img ? p.img : '';
+    const days = practiceDays.map((d,i)=>{
+      const v = p.practice ? p.practice[i] : '';
+      const cls = practiceClass(v);
+      const unposted = !cls && (!v || v==='-');
+      const tipAttrs = unposted ? ' tabindex="0" data-tooltip="Injury Report not posted yet"' : '';
+      return `<div class="practice-pill ${cls}${unposted ? ' unposted' : ''}"${tipAttrs}><span class="day">${d}</span>${v||'–'}</div>`;
+    }).join('');
+    const nameInner = p.href
+      ? `<a class="player-name" href="https://www.philadelphiaeagles.com${p.href}" target="_blank" rel="noopener">${p.name}</a>`
+      : `<span class="player-name">${p.name}</span>`;
+    return `
+      <div class="card" data-name="${p.name.toLowerCase()}" data-position="${p.position}" data-status="${st.cls||'none'}">
+        <div class="avatar-wrap"><img class="avatar" src="${img}" alt="${p.name}" loading="lazy" data-fallback="${imgFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}"></div>
+        <div class="card-body">
+          <div class="card-top">
+            ${nameInner}
+            <span class="pos-badge">${p.position}</span>
+          </div>
+          <div class="injury-line">${p.injury}</div>
+          <div class="practice-row">${days}</div>
+          <div class="status-row"><span class="status-label">Game Status: <span class="status-badge ${st.cls}">${st.label}</span></span></div>
+        </div>
+      </div>`;
+  }
+
+  function teamSectionHTML(team, idx){
+    const color = teamColor(team);
+    const textColor = readableTextColor(color);
+    return `
+      <div class="team-section" data-team-idx="${idx}" style="--team-color:${color};--team-text-color:${textColor};">
+        <div class="team-head">
+          <div class="team-id">
+            <img class="team-logo" src="${team.logo_data || team.logo}" alt="${team.club}" data-fallback="${team.logo_data && team.logo ? team.logo : ''}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
+            <div>
+              <div class="team-name">${team.club}</div>
+              <div class="team-count" data-role="count" data-team="${idx}">${team.players.length} total players listed</div>
+            </div>
+          </div>
+        </div>
+        <div class="chip-row" data-role="filters" data-team="${idx}" style="margin-bottom:4px;">
+          <div class="chip-group" role="group" aria-label="Filter players by practice status">
+            <button type="button" class="chip active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="dnp" aria-pressed="false">DNP</button>
+            <button type="button" class="chip" data-filter="lp" aria-pressed="false">LP</button>
+            <button type="button" class="chip" data-filter="full" aria-pressed="false">FP</button>
+          </div>
+          <div class="toolbar-slot" data-role="toolbar-slot" data-team="${idx}"></div>
+        </div>
+        <div class="grid view-3" data-role="grid" data-team="${idx}"></div>
+      </div>`;
+  }
+
+  const sectionsEl = document.getElementById('sections');
+  sectionsEl.innerHTML = DATA.map(teamSectionHTML).join('');
+
+  function tabHTML(team, idx){
+    const logo = team.logo_data || team.logo;
+    const logoFallback = team.logo_data && team.logo ? team.logo : '';
+    return `
+      <div class="team-tab${idx===0 ? ' active' : ''}" data-tab-idx="${idx}" role="tab" tabindex="${idx===0 ? '0' : '-1'}" aria-selected="${idx===0 ? 'true' : 'false'}">
+        <img src="${logo}" alt="${team.club}" data-fallback="${logoFallback}" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.visibility='hidden';}">
+        <span class="tab-full-name">${team.club}</span>
+        <span class="tab-mascot">${team.club.split(' ').pop()}</span>
+        <span class="tab-count">${team.players.length}</span>
+      </div>`;
+  }
+
+  function pendingTabHTML(opp){
+    return `
+      <div class="team-tab team-tab--pending" role="tab" aria-disabled="true" aria-selected="false" tabindex="-1" title="Injury report not posted yet">
+        <img src="${opp.logo}" alt="${opp.opponent}">
+        <span class="tab-full-name">${opp.opponent}</span>
+        <span class="tab-mascot">${opp.opponent.split(' ').pop()}</span>
+        <span class="tab-count">Coming soon</span>
+      </div>`;
+  }
+
+  const tabsEl = document.getElementById('teamTabs');
+  tabsEl.setAttribute('role', 'tablist');
+  tabsEl.setAttribute('aria-label', 'Teams');
+  tabsEl.innerHTML = DATA.map(tabHTML).join('') + (pendingOpponent ? pendingTabHTML(pendingOpponent) : '');
+
+  function showTab(idx){
+    tabsEl.querySelectorAll('.team-tab').forEach(t=>{
+      const isActive = Number(t.dataset.tabIdx)===idx;
+      t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', String(isActive));
+      t.setAttribute('tabindex', isActive ? '0' : '-1');
+      if(isActive){
+        const color = teamColor(DATA[idx]);
+        t.style.background = color;
+        t.style.borderColor = color;
+        t.style.color = readableTextColor(color);
+      } else {
+        t.style.background = '';
+        t.style.borderColor = '';
+        t.style.color = '';
+      }
+    });
+    const selected = sectionsEl.querySelector(`.team-section[data-team-idx="${idx}"]`);
+    if(selected) sectionsEl.insertBefore(selected, sectionsEl.firstChild);
+    attachToolbar(idx);
+  }
+  // The Key/filter control is a single shared element; it rides along in
+  // the toolbar-slot of whichever team's filter row is currently on top.
+  const globalToolbarEl = document.getElementById('globalToolbarWrap');
+  function attachToolbar(idx){
+    const slot = sectionsEl.querySelector(`[data-role="toolbar-slot"][data-team="${idx}"]`);
+    if(slot) slot.appendChild(globalToolbarEl);
+  }
+  // Only one of the Key/Filter popovers should be open at a time.
+  const calloutDetailsEls = globalToolbarEl.querySelectorAll('.key-callout, .filter-callout');
+  calloutDetailsEls.forEach(d=>{
+    d.addEventListener('toggle', ()=>{
+      if(d.open) calloutDetailsEls.forEach(other=>{ if(other !== d) other.open = false; });
+    });
+  });
+  document.addEventListener('click', e=>{
+    calloutDetailsEls.forEach(d=>{
+      if(d.open && !d.contains(e.target)) d.open = false;
+    });
+  });
+  // Tap-to-show tooltip for not-yet-posted practice days (hover alone
+  // doesn't reliably work on touch devices).
+  document.addEventListener('click', e=>{
+    const pill = e.target.closest('.practice-pill.unposted');
+    document.querySelectorAll('.practice-pill.unposted.show-tip').forEach(el=>{
+      if(el !== pill) el.classList.remove('show-tip');
+    });
+    if(pill) pill.classList.toggle('show-tip');
+  });
+  tabsEl.addEventListener('click', e=>{
+    const tab = e.target.closest('.team-tab[data-tab-idx]');
+    if(tab) showTab(Number(tab.dataset.tabIdx));
+  });
+  tabsEl.addEventListener('keydown', e=>{
+    const tab = e.target.closest('.team-tab[data-tab-idx]');
+    if(!tab) return;
+    const tabs = Array.from(tabsEl.querySelectorAll('.team-tab[data-tab-idx]'));
+    const current = tabs.indexOf(tab);
+    if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      showTab(Number(tab.dataset.tabIdx));
+    } else if(e.key==='ArrowRight' || e.key==='ArrowLeft'){
+      e.preventDefault();
+      const next = tabs[(current + (e.key==='ArrowRight' ? 1 : tabs.length-1)) % tabs.length];
+      showTab(Number(next.dataset.tabIdx));
+      next.focus();
+    }
+  });
+  showTab(0);
+
+  const NAME_SUFFIXES = new Set(['jr','sr','ii','iii','iv','v']);
+  function lastNameKey(name){
+    const parts = name.trim().split(/\s+/);
+    let idx = parts.length-1;
+    while(idx>0 && NAME_SUFFIXES.has(parts[idx].toLowerCase().replace(/\.$/,''))) idx--;
+    return parts[idx].toLowerCase();
+  }
+
+  function render(idx){
+    const team = DATA[idx];
+    const section = sectionsEl.querySelector(`.team-section[data-team-idx="${idx}"]`);
+    const sortBy = document.getElementById('globalSort').value;
+    const activeFilter = section.querySelector('.chip.active').dataset.filter;
+    const grid = section.querySelector('[data-role="grid"]');
+
+    let players = team.players.filter(p=>{
+      if(activeFilter==='all') return true;
+      if(activeFilter==='dnp') return latestPractice(p)==='DNP';
+      if(activeFilter==='lp') return latestPractice(p)==='LP';
+      if(activeFilter==='full') return latestPractice(p)==='FP';
+      return (p.status||'').toLowerCase()===activeFilter;
+    });
+
+    players = players.slice().sort((a,b)=>{
+      if(sortBy==='lastname') return lastNameKey(a.name).localeCompare(lastNameKey(b.name));
+      if(sortBy==='position') return a.position.localeCompare(b.position);
+      return severity(a)-severity(b);
+    });
+
+    const practiceDays = team.practiceDays || ['Wed','Thu','Fri'];
+    grid.innerHTML = players.length
+      ? players.map(p=>cardHTML(p, practiceDays)).join('')
+      : `<div class="empty-note">No players match this filter.</div>`;
+
+    const countEl = section.querySelector('[data-role="count"]');
+    if(countEl){
+      countEl.textContent = activeFilter==='all'
+        ? `${team.players.length} total players listed`
+        : `${players.length} of ${team.players.length} players shown`;
+    }
+  }
+
+  // Remembered across visits so a user's preferred grid layout and sort stick.
+  const VIEW_STORAGE_KEY = 'eirGridView';
+  const SORT_STORAGE_KEY = 'eirSortBy';
+  function getStored(key){
+    try { return localStorage.getItem(key); } catch(e){ return null; }
+  }
+  function setStored(key, value){
+    try { localStorage.setItem(key, value); } catch(e){}
+  }
+  function applyGridView(view){
+    document.querySelectorAll('.global-toolbar .view-btn').forEach(b=>{
+      const isActive = b.dataset.view===view;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
+    });
+    sectionsEl.querySelectorAll('[data-role="grid"]').forEach(grid=>{
+      grid.classList.remove('view-3','view-condensed');
+      grid.classList.add('view-'+view);
+    });
+  }
+  // With no saved settings, the page defaults to condensed view, sorted
+  // alphabetically - not whatever the user last clicked around with, since
+  // changes only stick once they hit "Save Settings" below.
+  applyGridView(getStored(VIEW_STORAGE_KEY) || 'condensed');
+
+  const sortSelect = document.getElementById('globalSort');
+  const storedSort = getStored(SORT_STORAGE_KEY);
+  sortSelect.value = (storedSort && sortSelect.querySelector(`option[value="${storedSort}"]`))
+    ? storedSort : 'lastname';
+
+  const makeDefaultBtn = document.getElementById('makeDefaultBtn');
+  const makeDefaultLabel = makeDefaultBtn.querySelector('.make-default-label');
+  const makeDefaultIcon = makeDefaultBtn.querySelector('.make-default-icon');
+  const BOOKMARK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>';
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>';
+  function showMakeDefaultBtn(){
+    makeDefaultBtn.style.display = 'inline-flex';
+    makeDefaultLabel.textContent = 'Save Settings';
+    makeDefaultIcon.innerHTML = BOOKMARK_SVG;
+    makeDefaultBtn.classList.remove('saved');
+  }
+  // Grid layout and sort only persist when the user explicitly clicks this -
+  // changing them just affects the current visit until they do.
+  makeDefaultBtn.addEventListener('click', ()=>{
+    const activeView = document.querySelector('.global-toolbar .view-btn.active');
+    setStored(VIEW_STORAGE_KEY, activeView ? activeView.dataset.view : 'condensed');
+    setStored(SORT_STORAGE_KEY, sortSelect.value);
+    makeDefaultLabel.textContent = 'Saved';
+    makeDefaultIcon.innerHTML = CHECK_SVG;
+    makeDefaultBtn.classList.add('saved');
+    setTimeout(()=>{ makeDefaultBtn.style.display = 'none'; }, 1200);
+  });
+  sortSelect.addEventListener('change', ()=>{
+    DATA.forEach((_, idx)=>render(idx));
+    showMakeDefaultBtn();
+  });
+  document.querySelector('.global-toolbar .view-toggle').addEventListener('click', e=>{
+    const viewBtn = e.target.closest('.view-btn');
+    if(!viewBtn) return;
+    applyGridView(viewBtn.dataset.view);
+    showMakeDefaultBtn();
+  });
+  sectionsEl.addEventListener('click', e=>{
+    const chip = e.target.closest('.chip');
+    if(chip){
+      const row = chip.closest('[data-role="filters"]');
+      row.querySelectorAll('.chip').forEach(c=>{
+        c.classList.remove('active');
+        c.setAttribute('aria-pressed', 'false');
+      });
+      chip.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
+      render(Number(row.dataset.team));
+    }
+  });
+ 
+  DATA.forEach((_, idx)=>render(idx));
+
+  // Hide the site's native injury report module so only this refreshed
+  // display shows. Targets the same markup this data was scraped from.
+  function hideOriginalModule(){
+    const selectors = [
+      '.nfl-o-injury-report',
+      '.nfl-o-injury-report__container',
+      '.d3-o-table--horizontal-scroll'
+    ];
+    document.querySelectorAll(selectors.join(',')).forEach(el=>{
+      // Don't hide anything inside our own markup.
+      if(el.closest('.eir-page')) return;
+      el.style.display = 'none';
+    });
+  }
+  hideOriginalModule();
+  new MutationObserver(hideOriginalModule).observe(document.body, {childList:true, subtree:true});
+  }
+
+  fetch(DATA_URL, {cache:'no-store'})
+    .then(r => {
+      if(!r.ok) throw new Error(`Data fetch failed: HTTP ${r.status}`);
+      return r.json();
+    })
+    .then(init)
+    .catch(err => {
+      console.error('Injury report data failed to load', err);
+      const el = document.getElementById('sections');
+      if(el) el.innerHTML = '<div class="empty-note">Unable to load injury report data. Please try again later.</div>';
+    });
+})();
+</script>
