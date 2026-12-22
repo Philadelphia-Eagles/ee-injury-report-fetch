@@ -440,13 +440,82 @@
   function detectTestWeekId(){
     return weekIdFromPath('/week/' + (new URLSearchParams(location.search).get('testWeek') || ''));
   }
+  // Whether the page itself was loaded at a specific week's URL (e.g. the
+  // visitor picked an older week from the dropdown, which here is a full
+  // page navigation to .../week/REG-13, not an in-place content swap). This
+  // is distinct from detectPageWeekId(), which reads which <option> the
+  // dropdown has marked "selected" - on an explicit week URL those agree,
+  // but on the bare default URL the dropdown can still be lagging even
+  // though the URL itself names no week at all.
+  function detectUrlWeekId(){
+    return weekIdFromPath(location.pathname);
+  }
   // The Eagles' Week 10 was a bye, so there's no real injury report for it -
   // the scraper still picked up a stale/unrelated page for that slot, so
   // treat it the same as a week that hasn't happened yet rather than show
   // that leftover data.
   const BYE_WEEKS = new Set(['REG-10']);
+  // The site's own dropdown "selected" option is what detectPageWeekId()
+  // reads, but it has been observed lagging the real calendar by a few
+  // days - e.g. still pointing at last week well into the next week's
+  // practice reports, even though that next week's report is already live
+  // at its own URL. Pick the week whose game hasn't kicked off yet (per the
+  // schedule page's own game times, via RAW_DATA.schedule[*].gameTime)
+  // ahead of the DOM's own selection, so the page doesn't wait on the site
+  // to flip its default.
+  function computeDateBasedWeekId(){
+    const schedule = RAW_DATA.schedule || {};
+    const now = new Date();
+    const upcoming = Object.keys(schedule)
+      .filter(id => id.startsWith('REG-') && schedule[id].gameTime)
+      .map(id => ({id, gameTime: new Date(schedule[id].gameTime)}))
+      .filter(w => !isNaN(w.gameTime))
+      .sort((a,b) => a.gameTime - b.gameTime)
+      .find(w => w.gameTime >= now);
+    return upcoming ? upcoming.id : null;
+  }
   const nativeDropdown = document.querySelector('.d3-o-dropdown');
-  const weekId = detectPageWeekId() || detectTestWeekId() || RAW_DATA.current;
+  // computeDateBasedWeekId() only exists to correct a *lagging default* -
+  // it must never override a week the visitor (or a ?testWeek= preview)
+  // explicitly asked for by navigating to that week's own URL. Picking an
+  // older week from the dropdown is a full page navigation here (to
+  // .../week/REG-13, say), so without this check, loading that page would
+  // immediately bounce the visitor's own choice back to whatever week the
+  // schedule considers "next up."
+  const explicitWeekId = detectTestWeekId() || detectUrlWeekId();
+  const trueCurrentWeekId = computeDateBasedWeekId() || detectPageWeekId() || RAW_DATA.current;
+  const weekId = explicitWeekId || trueCurrentWeekId;
+  // Whether this is really "today's live week" rather than a deliberate
+  // look at another one - used below instead of comparing against
+  // RAW_DATA.current, since weekId can now legitimately differ from it.
+  const isLiveView = weekId === trueCurrentWeekId;
+  // The dropdown itself is a plain native <select> (no separate decorative
+  // label layer), so flipping which <option> carries `selected` is enough to
+  // make it visually agree with the week we're actually showing below it -
+  // without this, when our date math picks a different week than the site's
+  // own (lagging) default, the dropdown would still display the old week
+  // number while the content underneath shows the new one. Skip this for an
+  // explicit ?testWeek= preview, where showing another week's real dropdown
+  // state would be misleading.
+  if(isLiveView && nativeDropdown){
+    let userTouchedDropdown = false;
+    nativeDropdown.addEventListener('change', ()=>{ userTouchedDropdown = true; }, {once: true});
+    function syncDropdown(){
+      if(userTouchedDropdown || weekIdFromPath(nativeDropdown.value) === weekId) return;
+      const matchOpt = Array.from(nativeDropdown.options)
+        .find(opt => weekIdFromPath(opt.value) === weekId);
+      if(matchOpt) matchOpt.selected = true;
+    }
+    syncDropdown();
+    // The site's own "modules/dropdownNative" enhancement script resets this
+    // select's selection back to the server-rendered default sometime after
+    // page load, and it does so via a plain property assignment rather than
+    // an attribute change, so a MutationObserver can't catch it. Re-assert a
+    // few times on a schedule instead, covering typical async module-init
+    // delays, and stop the moment a real visitor changes the dropdown
+    // themselves so this never fights an actual user choice.
+    [100, 500, 1500, 3000].forEach(delay => setTimeout(syncDropdown, delay));
+  }
   const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
   if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
   if(!weekEntry || !weekEntry.teams || !weekEntry.teams.length){
@@ -461,7 +530,7 @@
   // a placeholder tab instead of the page just looking one team short. Only
   // for the live current week - a past/future week previewed via the dev
   // picker has no "still coming" to show.
-  const pendingOpponent = (weekId === RAW_DATA.current && DATA.length < 2)
+  const pendingOpponent = (isLiveView && DATA.length < 2)
     ? (RAW_DATA.schedule && RAW_DATA.schedule[weekId])
     : null;
 
