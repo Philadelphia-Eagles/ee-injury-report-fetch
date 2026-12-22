@@ -482,9 +482,23 @@
   // explicit ?testWeek= preview, where showing another week's real dropdown
   // state would be misleading.
   if(isLiveView && nativeDropdown){
-    const matchOpt = Array.from(nativeDropdown.options)
-      .find(opt => weekIdFromPath(opt.value) === weekId);
-    if(matchOpt) matchOpt.selected = true;
+    let userTouchedDropdown = false;
+    nativeDropdown.addEventListener('change', ()=>{ userTouchedDropdown = true; }, {once: true});
+    function syncDropdown(){
+      if(userTouchedDropdown || weekIdFromPath(nativeDropdown.value) === weekId) return;
+      const matchOpt = Array.from(nativeDropdown.options)
+        .find(opt => weekIdFromPath(opt.value) === weekId);
+      if(matchOpt) matchOpt.selected = true;
+    }
+    syncDropdown();
+    // The site's own "modules/dropdownNative" enhancement script resets this
+    // select's selection back to the server-rendered default sometime after
+    // page load, and it does so via a plain property assignment rather than
+    // an attribute change, so a MutationObserver can't catch it. Re-assert a
+    // few times on a schedule instead, covering typical async module-init
+    // delays, and stop the moment a real visitor changes the dropdown
+    // themselves so this never fights an actual user choice.
+    [100, 500, 1500, 3000].forEach(delay => setTimeout(syncDropdown, delay));
   }
   const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
   if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
