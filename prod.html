@@ -483,23 +483,7 @@
   // immediately bounce the visitor's own choice back to whatever week the
   // schedule considers "next up."
   const explicitWeekId = detectTestWeekId() || detectUrlWeekId();
-  // computeDateBasedWeekId() can itself lag the real week: on the day of a
-  // late game (e.g. a Monday nighter) it still treats that day's own game as
-  // "upcoming" and reports the week that game belongs to, even once the
-  // site has already rolled its injury report over to the next week. Take
-  // whichever of the two candidates is further along, so neither a lagging
-  // dropdown nor a lagging date calc can win over the other - if that
-  // further-along week has no data yet, the page below correctly falls
-  // through to the "not available yet" message instead of showing a stale
-  // earlier week.
-  function regWeekNumber(id){
-    const m = /^REG-(\d+)$/.exec(id || '');
-    return m ? Number(m[1]) : -Infinity;
-  }
-  const dateBasedWeekId = computeDateBasedWeekId();
-  const domWeekId = detectPageWeekId();
-  const trueCurrentWeekId = (regWeekNumber(domWeekId) > regWeekNumber(dateBasedWeekId) ? domWeekId : dateBasedWeekId)
-    || dateBasedWeekId || domWeekId || RAW_DATA.current;
+  const trueCurrentWeekId = computeDateBasedWeekId() || detectPageWeekId() || RAW_DATA.current;
   const weekId = explicitWeekId || trueCurrentWeekId;
   // Whether this is really "today's live week" rather than a deliberate
   // look at another one - used below instead of comparing against
@@ -526,11 +510,16 @@
     // The site's own "modules/dropdownNative" enhancement script resets this
     // select's selection back to the server-rendered default sometime after
     // page load, and it does so via a plain property assignment rather than
-    // an attribute change, so a MutationObserver can't catch it. Re-assert a
-    // few times on a schedule instead, covering typical async module-init
-    // delays, and stop the moment a real visitor changes the dropdown
-    // themselves so this never fights an actual user choice.
-    [100, 500, 1500, 3000].forEach(delay => setTimeout(syncDropdown, delay));
+    // an attribute change, so a MutationObserver can't catch it. A handful
+    // of early retries isn't enough - that script (or some other part of the
+    // page) can re-assert its own default well after our last retry fires,
+    // which is exactly what left the dropdown reading a week ahead of the
+    // data actually shown. Keep re-asserting on an interval for the life of
+    // the page instead of a fixed early window, and stop the moment a real
+    // visitor changes the dropdown themselves so this never fights an
+    // actual user choice.
+    const syncInterval = setInterval(syncDropdown, 1000);
+    nativeDropdown.addEventListener('change', ()=> clearInterval(syncInterval), {once: true});
   }
   const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
   if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
