@@ -5,8 +5,8 @@
       border-radius: 12px !important;
      }
   .eir-page{
-    --midnight:#076B3B;
-    --midnight-dark:#05502c;
+    --midnight:#004C54;
+    --midnight-dark:#00343a;
     --silver:#A5ACAF;
     --silver-light:#ECEFEF;
     --kelly:#565a5c;
@@ -109,7 +109,7 @@
   .player-name{font-weight:700;font-size:14.5px;line-height:1.2;}
   .player-name:hover{text-decoration:underline;}
   .pos-badge{
-    flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--team-text-color, #fff);background:var(--team-color, #076B3B);
+    flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--team-text-color, #fff);background:var(--team-color, #004C54);
     border-radius:6px;padding:2px 6px;letter-spacing:.3px;
   }
   .injury-line{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
@@ -483,7 +483,23 @@
   // immediately bounce the visitor's own choice back to whatever week the
   // schedule considers "next up."
   const explicitWeekId = detectTestWeekId() || detectUrlWeekId();
-  const trueCurrentWeekId = computeDateBasedWeekId() || detectPageWeekId() || RAW_DATA.current;
+  // computeDateBasedWeekId() can itself lag the real week: on the day of a
+  // late game (e.g. a Monday nighter) it still treats that day's own game as
+  // "upcoming" and reports the week that game belongs to, even once the
+  // site has already rolled its injury report over to the next week. Take
+  // whichever of the two candidates is further along, so neither a lagging
+  // dropdown nor a lagging date calc can win over the other - if that
+  // further-along week has no data yet, the page below correctly falls
+  // through to the "not available yet" message instead of showing a stale
+  // earlier week.
+  function regWeekNumber(id){
+    const m = /^REG-(\d+)$/.exec(id || '');
+    return m ? Number(m[1]) : -Infinity;
+  }
+  const dateBasedWeekId = computeDateBasedWeekId();
+  const domWeekId = detectPageWeekId();
+  const trueCurrentWeekId = (regWeekNumber(domWeekId) > regWeekNumber(dateBasedWeekId) ? domWeekId : dateBasedWeekId)
+    || dateBasedWeekId || domWeekId || RAW_DATA.current;
   const weekId = explicitWeekId || trueCurrentWeekId;
   // Whether this is really "today's live week" rather than a deliberate
   // look at another one - used below instead of comparing against
@@ -547,7 +563,7 @@
     DET:'#0076B6', GB:'#203731', HOU:'#03202F', IND:'#002C5F', JAX:'#101820', JAC:'#101820',
     KC:'#E31837', LAC:'#0080C6', LA:'#003594', LAR:'#003594', LV:'#000000',
     MIA:'#008E97', MIN:'#4F2683', NE:'#002244', NO:'#D3BC8D', NYG:'#0B2265',
-    NYJ:'#125740', PHI:'#076B3B', PIT:'#FFB612', SEA:'#002244', SF:'#AA0000',
+    NYJ:'#125740', PHI:'#004C54', PIT:'#FFB612', SEA:'#002244', SF:'#AA0000',
     TB:'#D50A0A', TEN:'#4B92DB', WAS:'#5A1414', WSH:'#5A1414',
   };
   function abbrFromLogo(url){
@@ -555,7 +571,7 @@
     return m ? m[1].toUpperCase() : '';
   }
   function teamColor(team){
-    return TEAM_COLORS[abbrFromLogo(team.logo)] || '#076B3B';
+    return TEAM_COLORS[abbrFromLogo(team.logo)] || '#004C54';
   }
   function readableTextColor(hex){
     const n = hex.replace('#','');
