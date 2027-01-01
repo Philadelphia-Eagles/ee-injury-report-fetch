@@ -455,14 +455,10 @@
   // treat it the same as a week that hasn't happened yet rather than show
   // that leftover data.
   const BYE_WEEKS = new Set(['REG-10']);
-  // The site's own dropdown "selected" option is what detectPageWeekId()
-  // reads, but it has been observed lagging the real calendar by a few
-  // days - e.g. still pointing at last week well into the next week's
-  // practice reports, even though that next week's report is already live
-  // at its own URL. Pick the week whose game hasn't kicked off yet (per the
-  // schedule page's own game times, via RAW_DATA.schedule[*].gameTime)
-  // ahead of the DOM's own selection, so the page doesn't wait on the site
-  // to flip its default.
+  // Fallback for when the native dropdown can't be found at all (e.g.
+  // local/standalone testing, outside the real NFL.com page): pick the
+  // week whose game hasn't kicked off yet, per the schedule page's own
+  // game times (RAW_DATA.schedule[*].gameTime).
   function computeDateBasedWeekId(){
     const schedule = RAW_DATA.schedule || {};
     const now = new Date();
@@ -483,44 +479,20 @@
   // immediately bounce the visitor's own choice back to whatever week the
   // schedule considers "next up."
   const explicitWeekId = detectTestWeekId() || detectUrlWeekId();
-  const trueCurrentWeekId = computeDateBasedWeekId() || detectPageWeekId() || RAW_DATA.current;
+  // The native dropdown is a real (and on this site, apparently
+  // React-controlled) <select>: forcing its selection to match our own
+  // week guess only "wins" for a moment before the site's own code
+  // re-renders it back to its own value - so rather than fight that losing
+  // battle (which just makes the dropdown flicker between two weeks),
+  // trust whatever it's actually showing and make our content follow it.
+  // computeDateBasedWeekId() is only a fallback for when the dropdown
+  // itself can't be found at all (e.g. local/standalone testing).
+  const trueCurrentWeekId = detectPageWeekId() || computeDateBasedWeekId() || RAW_DATA.current;
   const weekId = explicitWeekId || trueCurrentWeekId;
   // Whether this is really "today's live week" rather than a deliberate
   // look at another one - used below instead of comparing against
   // RAW_DATA.current, since weekId can now legitimately differ from it.
   const isLiveView = weekId === trueCurrentWeekId;
-  // The dropdown itself is a plain native <select> (no separate decorative
-  // label layer), so flipping which <option> carries `selected` is enough to
-  // make it visually agree with the week we're actually showing below it -
-  // without this, when our date math picks a different week than the site's
-  // own (lagging) default, the dropdown would still display the old week
-  // number while the content underneath shows the new one. Skip this for an
-  // explicit ?testWeek= preview, where showing another week's real dropdown
-  // state would be misleading.
-  if(isLiveView && nativeDropdown){
-    let userTouchedDropdown = false;
-    nativeDropdown.addEventListener('change', ()=>{ userTouchedDropdown = true; }, {once: true});
-    function syncDropdown(){
-      if(userTouchedDropdown || weekIdFromPath(nativeDropdown.value) === weekId) return;
-      const matchOpt = Array.from(nativeDropdown.options)
-        .find(opt => weekIdFromPath(opt.value) === weekId);
-      if(matchOpt) matchOpt.selected = true;
-    }
-    syncDropdown();
-    // The site's own "modules/dropdownNative" enhancement script resets this
-    // select's selection back to the server-rendered default sometime after
-    // page load, and it does so via a plain property assignment rather than
-    // an attribute change, so a MutationObserver can't catch it. A handful
-    // of early retries isn't enough - that script (or some other part of the
-    // page) can re-assert its own default well after our last retry fires,
-    // which is exactly what left the dropdown reading a week ahead of the
-    // data actually shown. Keep re-asserting on an interval for the life of
-    // the page instead of a fixed early window, and stop the moment a real
-    // visitor changes the dropdown themselves so this never fights an
-    // actual user choice.
-    const syncInterval = setInterval(syncDropdown, 1000);
-    nativeDropdown.addEventListener('change', ()=> clearInterval(syncInterval), {once: true});
-  }
   const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
   if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
   if(!weekEntry || !weekEntry.teams || !weekEntry.teams.length){

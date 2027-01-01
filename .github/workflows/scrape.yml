@@ -2,16 +2,14 @@ name: Scrape injury report
 
 on:
   schedule:
-    # Every hour, all day. The report has no fixed publish time, and a
-    # time-of-day window would need manual upkeep for DST (cron runs in UTC
-    # with no DST awareness) and could still miss an early/late publish.
-    # Public repo => free Actions minutes, and the commit step below is a
-    # no-op when nothing changed, so round-the-clock polling costs nothing
-    # idle — it's simpler and more robust than a window, not just cheaper.
-    # (Sub-hourly cron isn't reliable on GitHub's scheduler - it's
-    # best-effort and gets delayed/dropped under load, so hourly is the
-    # shortest interval actually worth relying on.)
-    - cron: "0 * * * *"
+    # 5, 6, 7 and 8 PM Eastern, every night. Both teams' reports are never
+    # posted before 3 PM ET, so earlier runs have nothing new to pick up.
+    # `timezone` makes GitHub handle DST. Minute 7 rather than 0 because
+    # GitHub's scheduler is busiest at the top of the hour, which is when
+    # runs are most likely to be delayed or dropped. Start times are still
+    # best-effort; use "Run workflow" when an update is needed right away.
+    - cron: "7 17-20 * * *"
+      timezone: "America/New_York"
   workflow_dispatch: {}
 
 permissions:
