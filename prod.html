@@ -350,8 +350,11 @@
 
 <script>
 (function(){
-  // Data is scraped on a schedule by a GitHub Action and committed here, so
-  // this page always shows the latest injury report with no manual edits:
+  // The cards are built from the injury report tables the site already put on
+  // this page (see readNativeReport below), so they're always as current as
+  // the site itself. This feed - scraped on a schedule by a GitHub Action - is
+  // the backup for when those tables are missing or can't be read, and
+  // supplies the opponent's name/logo when only one team has posted:
   // https://github.com/Philadelphia-Eagles/ee-injury-report-fetch
   const DATA_URL = 'https://raw.githubusercontent.com/Philadelphia-Eagles/ee-injury-report-fetch/data/data/injury-data.json';
 
@@ -402,25 +405,11 @@
     else document.body.appendChild(wrap);
   }
 
-  function init(RAW_DATA){
-  // raw.githubusercontent.com serves from many cache edges, so for a few
-  // minutes after a push some requests can still return the old flat-array
-  // schema (just a bare array of teams, no week dropdown support) while
-  // others already have the new {current, weeks} shape. Normalize here so a
-  // stale edge response can't blank the page.
-  if(Array.isArray(RAW_DATA)){
-    const teams = RAW_DATA.map(team => ({
-      ...team,
-      practiceDays: team.practiceDays || ['Wed','Thu','Fri'],
-      players: team.players.map(p => ({...p, practice: p.practice || [p.wed, p.thu, p.fri]})),
-    }));
-    RAW_DATA = {current: 'CURRENT', weeks: {CURRENT: {label: 'Current week', teams}}};
-  }
   // The native week dropdown (".d3-o-dropdown") is a real <select> whose
   // options are full page paths like "/team/injury-report/week/REG-12" -
   // picking one is a normal page navigation, so this script re-runs fresh
   // on whichever week's page the visitor lands on. Read that page's own
-  // selected option to know which week's data to show; RAW_DATA.current is
+  // selected option to know which week's data to show; the feed's `current` is
   // only a fallback for when the dropdown itself can't be found.
   function weekIdFromPath(path){
     const m = (path || '').match(/\/week\/([A-Za-z]+-\d+)/);
@@ -429,7 +418,11 @@
   function detectPageWeekId(){
     const select = document.querySelector('.d3-o-dropdown');
     if(!select) return null;
-    const opt = select.selectedOptions && select.selectedOptions[0];
+    // Prefer the `selected` attribute the server wrote: it names the week the
+    // page was built for, whereas the live selection can be changed by the
+    // browser (e.g. restoring form state on Back) or the site's own scripts.
+    const opt = select.querySelector('option[selected]')
+      || (select.selectedOptions && select.selectedOptions[0]);
     return weekIdFromPath(opt ? opt.value : select.value);
   }
   // Local/standalone testing has no native dropdown to read, so fall back to
@@ -449,6 +442,85 @@
   // though the URL itself names no week at all.
   function detectUrlWeekId(){
     return weekIdFromPath(location.pathname);
+  }
+  // Reads the site's own injury report tables into the same shape the feed
+  // uses. Mirrors scrape_container() in scraper.py - keep the two in step.
+  // Returns {weekId, teams}, or null if there's nothing usable on the page.
+  function readNativeReport(){
+    const txt = el => el ? el.textContent.trim() : '';
+    // Images are lazy-loaded: the real URL sits in data-src until the site's
+    // own script swaps it into src, so accept either but never the
+    // placeholder data: URI.
+    const imgSrc = img => {
+      const src = img ? (img.getAttribute('data-src') || img.getAttribute('src') || '') : '';
+      return src.startsWith('data:') ? '' : src;
+    };
+    try {
+      const teams = Array.from(document.querySelectorAll('.nfl-o-injury-report__container'))
+        .filter(c => !c.closest('.eir-page'))
+        .map(c => {
+          const days = Array.from(c.querySelectorAll('thead th')).slice(3,6).map(txt);
+          const players = Array.from(c.querySelectorAll('tbody tr')).map(row => {
+            const tds = row.querySelectorAll('td');
+            if(tds.length < 7) return null;
+            const link = row.querySelector('.d3-o-player-roster__player-name a');
+            return {
+              name: txt(link || row.querySelector('.d3-o-player-roster__player-name')) || '?',
+              href: link ? (link.getAttribute('href') || '') : '',
+              // Swap the blurred lazy-load crop for a sharp square one.
+              img: imgSrc(row.querySelector('img[alt$="headshot"]'))
+                .replace(/\/upload\/.*?\/f_auto(?=\/)/, '/upload/c_fill,g_face,h_200,w_200/f_auto'),
+              position: txt(tds[1]),
+              injury: txt(tds[2]),
+              practice: [txt(tds[3]), txt(tds[4]), txt(tds[5])],
+              status: txt(tds[6]),
+            };
+          }).filter(Boolean);
+          return {
+            club: txt(c.querySelector('.nfl-o-injury-report__club-name')),
+            logo: imgSrc(c.querySelector('.nfl-o-injury-report__club-logo img'))
+              .replace(/(\/clubs\/logos\/[A-Z]{2,3})$/, '$1.png'),
+            practiceDays: days.length ? days : ['Day1','Day2','Day3'],
+            players,
+          };
+        })
+        .filter(t => t.club && t.players.length);
+      const weekId = detectPageWeekId();
+      return weekId && teams.length ? {weekId, teams} : null;
+    } catch(err){
+      console.error('Could not read the injury report tables on the page', err);
+      return null;
+    }
+  }
+
+  // Hide the site's native injury report module so only this refreshed
+  // display shows. Targets the same markup this data was scraped from.
+  function hideOriginalModule(){
+    const selectors = [
+      '.nfl-o-injury-report',
+      '.nfl-o-injury-report__container',
+      '.d3-o-table--horizontal-scroll'
+    ];
+    document.querySelectorAll(selectors.join(',')).forEach(el=>{
+      // Don't hide anything inside our own markup.
+      if(el.closest('.eir-page')) return;
+      el.style.display = 'none';
+    });
+  }
+
+  function init(RAW_DATA, nativeReport){
+  // raw.githubusercontent.com serves from many cache edges, so for a few
+  // minutes after a push some requests can still return the old flat-array
+  // schema (just a bare array of teams, no week dropdown support) while
+  // others already have the new {current, weeks} shape. Normalize here so a
+  // stale edge response can't blank the page.
+  if(Array.isArray(RAW_DATA)){
+    const teams = RAW_DATA.map(team => ({
+      ...team,
+      practiceDays: team.practiceDays || ['Wed','Thu','Fri'],
+      players: team.players.map(p => ({...p, practice: p.practice || [p.wed, p.thu, p.fri]})),
+    }));
+    RAW_DATA = {current: 'CURRENT', weeks: {CURRENT: {label: 'Current week', teams}}};
   }
   // The Eagles' Week 10 was a bye, so there's no real injury report for it -
   // the scraper still picked up a stale/unrelated page for that slot, so
@@ -493,11 +565,22 @@
   // look at another one - used below instead of comparing against
   // RAW_DATA.current, since weekId can now legitimately differ from it.
   const isLiveView = weekId === trueCurrentWeekId;
-  const weekEntry = !BYE_WEEKS.has(weekId) && RAW_DATA.weeks && RAW_DATA.weeks[weekId];
+  // For a week with no report of its own (e.g. the bye) the site serves the
+  // current week's tables instead, so only use them when they really belong
+  // to the week being shown.
+  const weekEntry = !BYE_WEEKS.has(weekId) && (
+    (nativeReport && nativeReport.weekId === weekId)
+      ? nativeReport
+      : (RAW_DATA.weeks && RAW_DATA.weeks[weekId])
+  );
   if(!nativeDropdown) injectDevWeekPicker(RAW_DATA, weekId);
   if(!weekEntry || !weekEntry.teams || !weekEntry.teams.length){
     const el = document.getElementById('sections');
     if(el) el.innerHTML = '<div class="empty-note">Injury report data for this week isn’t available yet.</div>';
+    // Any tables on the page are another week's - don't leave them showing
+    // under this one. If they are this week's and just couldn't be read, they
+    // stay visible as the last resort.
+    if(detectPageWeekId() !== weekId) hideOriginalModule();
     return;
   }
   const DATA = weekEntry.teams;
@@ -848,34 +931,40 @@
  
   DATA.forEach((_, idx)=>render(idx));
 
-  // Hide the site's native injury report module so only this refreshed
-  // display shows. Targets the same markup this data was scraped from.
-  function hideOriginalModule(){
-    const selectors = [
-      '.nfl-o-injury-report',
-      '.nfl-o-injury-report__container',
-      '.d3-o-table--horizontal-scroll'
-    ];
-    document.querySelectorAll(selectors.join(',')).forEach(el=>{
-      // Don't hide anything inside our own markup.
-      if(el.closest('.eir-page')) return;
-      el.style.display = 'none';
-    });
-  }
   hideOriginalModule();
   new MutationObserver(hideOriginalModule).observe(document.body, {childList:true, subtree:true});
   }
 
-  fetch(DATA_URL, {cache:'no-store'})
-    .then(r => {
+  function fetchFeed(){
+    return fetch(DATA_URL, {cache:'no-store'}).then(r => {
       if(!r.ok) throw new Error(`Data fetch failed: HTTP ${r.status}`);
       return r.json();
-    })
-    .then(init)
-    .catch(err => {
-      console.error('Injury report data failed to load', err);
-      const el = document.getElementById('sections');
-      if(el) el.innerHTML = '<div class="empty-note">Unable to load injury report data. Please try again later.</div>';
     });
+  }
+
+  const nativeReport = readNativeReport();
+  const requestedWeekId = detectTestWeekId() || detectUrlWeekId();
+  const nativeIsUsable = nativeReport && (!requestedWeekId || requestedWeekId === nativeReport.weekId);
+  const NO_FEED = {weeks: {}, schedule: {}};
+
+  if(nativeIsUsable && nativeReport.teams.length >= 2){
+    // Both teams are on the page already, so there's nothing to wait for.
+    init(NO_FEED, nativeReport);
+  } else if(nativeIsUsable){
+    // One team is up. The feed can name the other for its "Coming soon" tab,
+    // but that's a nicety: carry on without it if it's slow or down.
+    const giveUp = new Promise(resolve => setTimeout(resolve, 3000, NO_FEED));
+    Promise.race([fetchFeed(), giveUp])
+      .catch(() => NO_FEED)
+      .then(feed => init(feed, nativeReport));
+  } else {
+    fetchFeed()
+      .then(feed => init(feed, nativeReport))
+      .catch(err => {
+        console.error('Injury report data failed to load', err);
+        const el = document.getElementById('sections');
+        if(el) el.innerHTML = '<div class="empty-note">Unable to load injury report data. Please try again later.</div>';
+      });
+  }
 })();
 </script>
